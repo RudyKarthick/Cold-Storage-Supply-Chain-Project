@@ -36,8 +36,6 @@
         <spring-boot.version>3.5.14</spring-boot.version>
         <spring-cloud.version>2025.0.2</spring-cloud.version>
         <resilience4j.version>2.2.0</resilience4j.version>
-        <avro.version>1.12.0.redhat-00001</avro.version>
-        <avro-maven-plugin.version>1.12.0</avro-maven-plugin.version>
         <postgresql.version>42.7.10</postgresql.version>
         <testcontainers.version>1.19.8</testcontainers.version>
         <logstash-logback.version>7.4</logstash-logback.version>
@@ -155,18 +153,6 @@
         <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
-        </dependency>
-
-        <!-- Avro + Apicurio schema registry serde -->
-        <dependency>
-            <groupId>org.apache.avro</groupId>
-            <artifactId>avro</artifactId>
-            <version>${avro.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.apicurio</groupId>
-            <artifactId>apicurio-registry-serdes-avro-serde</artifactId>
-            <version>2.6.2.Final</version>
         </dependency>
 
         <!-- PostgreSQL / TimescaleDB driver -->
@@ -287,25 +273,6 @@
                 <configuration>
                     <mainClass>com.cco.deviceregistry.DeviceRegistryApplication</mainClass>
                 </configuration>
-            </plugin>
-
-            <!-- Avro code generation from src/main/resources/avro/*.avsc -->
-            <plugin>
-                <groupId>org.apache.avro</groupId>
-                <artifactId>avro-maven-plugin</artifactId>
-                <version>${avro-maven-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>schema</goal>
-                        </goals>
-                        <configuration>
-                            <sourceDirectory>${project.basedir}/src/main/resources/avro</sourceDirectory>
-                            <outputDirectory>${project.build.directory}/generated-sources/avro</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
 
             <!-- Flyway — can also run via CLI: mvn flyway:migrate -->
