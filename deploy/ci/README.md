@@ -148,6 +148,22 @@ Java-focused Jenkinsfile Docker-builds it but does not run `mvn verify` for it.
 The shared libraries `libs/cco-common` and `libs/cco-events` are built as needed
 through Maven `-am`.
 
+## Testcontainers in Jenkins
+
+The Jenkinsfile sets:
+
+```text
+TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal
+TESTCONTAINERS_RYUK_DISABLED=true
+```
+
+This is intentional for the local Jenkins container using the host Docker
+socket. On Docker Desktop, Testcontainers' Ryuk cleanup sidecar can fail to
+connect back into the Jenkins container through the socket-mounted Docker host.
+Disabling Ryuk avoids that local CI failure. Testcontainers still stops normal
+test containers when tests complete, but if a Jenkins build is killed abruptly
+you may need to prune leftover test containers manually.
+
 ## Stop Jenkins
 
 Stop Jenkins when you are done so it frees memory:
