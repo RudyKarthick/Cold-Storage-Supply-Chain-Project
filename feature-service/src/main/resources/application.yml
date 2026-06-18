@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: feature-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+cco:
+  feature:
+    input-topic: reefer.telemetry.validated
+    output-topic: reefer.features
+    aggregation-window: 15m
+    grace-period: 2m
+    state-dir: ${FEATURE_STATE_DIR:/tmp/cco-feature-streams}
+    ontology-base-url: ${ONTOLOGY_BASE_URL:http://localhost:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

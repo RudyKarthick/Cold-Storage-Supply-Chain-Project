@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: mqtt-kafka-bridge
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      repositories:
+        enabled: false
+
+cco:
+  mqtt-bridge:
+    broker-uri: ${MQTT_BROKER_URI:tcp://localhost:1883}
+    client-id: ${MQTT_CLIENT_ID:mqtt-kafka-bridge}
+    topic-pattern: reefer/+/+/telemetry
+    raw-topic: reefer.telemetry.raw
+    dedup-ttl: 10m
+    reconnect-initial-backoff: 1s
+    reconnect-max-backoff: 30s
+    kafka-send-timeout: 5s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  tracing:
+    sampling:
+      probability: 1.0

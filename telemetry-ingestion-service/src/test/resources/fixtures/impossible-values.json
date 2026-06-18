@@ -1,0 +1,47 @@
+[
+  {
+    "description": "negative Kelvin — EC-SEN-03",
+    "device_id": "device-bad-001",
+    "container_id": "MRKU-999999-0",
+    "sequence_number": 1,
+    "device_timestamp": "2026-06-11T10:00:00Z",
+    "temperature": -300.0,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 80.0,
+    "latitude": 25.7617,
+    "longitude": -80.1918,
+    "door_open": false,
+    "battery_voltage": 3.7,
+    "expected_quarantine_reason": "NEGATIVE_KELVIN"
+  },
+  {
+    "description": "humidity > 100 — EC-SEN-03",
+    "device_id": "device-bad-002",
+    "container_id": "MRKU-999999-1",
+    "sequence_number": 1,
+    "device_timestamp": "2026-06-11T10:00:00Z",
+    "temperature": 4.0,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 105.0,
+    "latitude": 25.7617,
+    "longitude": -80.1918,
+    "door_open": false,
+    "battery_voltage": 3.7,
+    "expected_quarantine_reason": "HUMIDITY_OUT_OF_RANGE"
+  },
+  {
+    "description": "Fahrenheit value so extreme it signals a unit flip — EC-SEN-09",
+    "device_id": "device-bad-003",
+    "container_id": "MRKU-999999-2",
+    "sequence_number": 1,
+    "device_timestamp": "2026-06-11T10:00:00Z",
+    "temperature": 250.0,
+    "temperature_unit": "FAHRENHEIT",
+    "relative_humidity": 80.0,
+    "latitude": 25.7617,
+    "longitude": -80.1918,
+    "door_open": false,
+    "battery_voltage": 3.7,
+    "expected_quarantine_reason": "UNIT_FLIP_DETECTED"
+  }
+]

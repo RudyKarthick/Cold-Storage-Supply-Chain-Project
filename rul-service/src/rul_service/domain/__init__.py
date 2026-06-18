@@ -1,0 +1,1 @@
+"""Pure RUL domain logic."""

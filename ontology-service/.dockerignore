@@ -1,0 +1,10 @@
+target/*
+!target/*.jar
+.git/
+.github/
+.idea/
+.vscode/
+
+*.iml
+*.log
+.DS_Store

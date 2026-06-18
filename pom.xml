@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.cco</groupId>
+    <artifactId>cold-chain-optimizer</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>cold-chain-optimizer</name>
+
+    <modules>
+        <module>libs/cco-common</module>
+        <module>libs/cco-events</module>
+        <module>audit-service</module>
+        <module>agent-service</module>
+        <module>tms-integration-service</module>
+        <module>notification-service</module>
+        <module>knowledge-service</module>
+        <module>telemetry-ingestion-service</module>
+        <module>device-registry-service</module>
+        <module>ontology-service</module>
+        <module>feature-service</module>
+        <module>risk-service</module>
+        <module>console-bff</module>
+        <module>mqtt-kafka-bridge</module>
+        <module>api-gateway</module>
+    </modules>
+</project>

@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: notification-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      repositories:
+        enabled: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_notify
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+
+cco:
+  kafka:
+    publish-timeout: 5s
+    topics:
+      risk-state: reefer.risk.state
+      device-alerts: device.alerts
+      tms-actions-executed: tms.actions.executed
+      notifications-outbound: notifications.outbound
+  notification:
+    idempotency-ttl-days: 7
+    delivery-retry-attempts: 2
+    delivery-retry-backoff: 250ms
+    dispatch-channel: LOG
+    carrier-channel: LOG
+    email-from: noreply@coldchain.local
+    dispatch-email-to: dispatch@coldchain.local
+    carrier-email-to: carrier@coldchain.local
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

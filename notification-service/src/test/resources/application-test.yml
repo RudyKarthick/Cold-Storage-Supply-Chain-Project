@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+
+cco:
+  notification:
+    delivery-retry-attempts: 1
+    delivery-retry-backoff: 10ms
+    dispatch-channel: LOG
+    carrier-channel: LOG

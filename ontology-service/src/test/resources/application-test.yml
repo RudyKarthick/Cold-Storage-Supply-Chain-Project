@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+cco:
+  ontology:
+    seed-thermal-profiles-on-startup: true

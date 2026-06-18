@@ -1,0 +1,630 @@
+name: ${COMPOSE_PROJECT_NAME:-cco}
+
+x-java-healthcheck: &java-healthcheck
+  test:
+    [
+      "CMD-SHELL",
+      "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /actuator/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3; cat <&3 | grep -q UP'"
+    ]
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 75s
+
+x-common-env: &common-env
+  JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms32m -Xmx160m}
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  POSTGRES_HOST: postgres
+  POSTGRES_USER: ${POSTGRES_USER:-cco}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cco}
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:-5}
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:-2}
+  VALKEY_HOST: valkey
+  VALKEY_PORT: 6379
+  SPRING_DATA_REDIS_HOST: valkey
+  SPRING_DATA_REDIS_PORT: 6379
+  OLLAMA_BASE_URL: http://ollama:11434
+  OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+  OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:1b}
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics
+
+x-app-depends: &app-depends
+  kafka:
+    condition: service_healthy
+  kafka-topic-init:
+    condition: service_completed_successfully
+  postgres:
+    condition: service_healthy
+  valkey:
+    condition: service_healthy
+
+services:
+  kafka:
+    image: apache/kafka:3.8.1
+    ports:
+      - "${KAFKA_PORT:-9092}:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://kafka:9092,CONTROLLER://kafka:9093,EXTERNAL://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:${KAFKA_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms128m -Xmx512m}
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+
+  kafka-topic-init:
+    image: apache/kafka:3.8.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./bootstrap/create-topics.sh:/bootstrap/create-topics.sh:ro
+    command: ["bash", "/bootstrap/create-topics.sh"]
+    restart: "no"
+
+  postgres:
+    image: ${POSTGRES_IMAGE:-timescale/timescaledb:2.17.2-pg16}
+    command:
+      [
+        "postgres",
+        "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-300}",
+        "-c", "shared_buffers=${POSTGRES_SHARED_BUFFERS:-256MB}"
+      ]
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cco}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - postgres-data:/home/postgres/pgdata/data
+      - ./bootstrap/postgres-init.sh:/docker-entrypoint-initdb.d/01-postgres-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cco} -d ${POSTGRES_DB:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  valkey:
+    image: valkey/valkey:8.0.2-alpine
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mqtt:
+    image: eclipse-mosquitto:2.0.20
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./bootstrap/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -p 1883 -t healthcheck -m ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    ports:
+      - "${KEYCLOAK_PORT:-8081}:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_APPEND: ${KEYCLOAK_JAVA_OPTS_APPEND:--Xms64m -Xmx256m}
+    volumes:
+      - ./bootstrap/keycloak-realm.json:/opt/keycloak/data/import/keycloak-realm.json:ro
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 40s
+
+  openbao:
+    image: openbao/openbao:2.1.1
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "8200:8200"
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${OPENBAO_DEV_ROOT_TOKEN_ID:-dev-root-token}
+      BAO_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    command: ["server", "-dev"]
+    healthcheck:
+      test: ["CMD", "bao", "status", "-address=http://127.0.0.1:8200"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  vault-seed:
+    image: openbao/openbao:2.1.1
+    depends_on:
+      openbao:
+        condition: service_healthy
+    environment:
+      BAO_ADDR: http://openbao:8200
+      BAO_TOKEN: ${OPENBAO_DEV_ROOT_TOKEN_ID:-dev-root-token}
+      POSTGRES_USER: ${POSTGRES_USER:-cco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cco}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-cco}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - ./bootstrap/vault-seed.sh:/bootstrap/vault-seed.sh:ro
+    command: ["sh", "/bootstrap/vault-seed.sh"]
+    restart: "no"
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: ["server", "/data", "--console-address", ":9001"]
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  ollama-init:
+    image: ollama/ollama:0.5.7
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:1b}
+    volumes:
+      - ollama-data:/root/.ollama
+      - ./bootstrap/ollama-pull.sh:/bootstrap/ollama-pull.sh:ro
+    entrypoint: ["/bin/bash", "/bootstrap/ollama-pull.sh"]
+    restart: "no"
+
+  mlflow:
+    image: python:3.12-slim
+    ports:
+      - "${MLFLOW_PORT:-5000}:5000"
+    command:
+      [
+        "sh",
+        "-c",
+        "pip install --no-cache-dir mlflow==2.19.0 psycopg2-binary boto3 && mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri postgresql://${POSTGRES_USER:-cco}:${POSTGRES_PASSWORD:-cco}@postgres:5432/cco_mlflow --default-artifact-root s3://mlflow"
+      ]
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      vault-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  mlflow-seed:
+    image: python:3.12-slim
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./bootstrap/mlflow-seed.sh:/bootstrap/mlflow-seed.sh:ro
+    command: ["bash", "/bootstrap/mlflow-seed.sh"]
+    restart: "no"
+
+  telemetry-ingestion-service:
+    restart: unless-stopped
+    build:
+      context: ../telemetry-ingestion-service
+    environment:
+      <<: *common-env
+    depends_on: *app-depends
+    healthcheck: *java-healthcheck
+
+  device-registry-service:
+    restart: unless-stopped
+    build:
+      context: ../device-registry-service
+    environment:
+      <<: *common-env
+    depends_on: *app-depends
+    healthcheck: *java-healthcheck
+
+  ontology-service:
+    restart: unless-stopped
+    build:
+      context: ../ontology-service
+    environment:
+      <<: *common-env
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      vault-seed:
+        condition: service_completed_successfully
+    healthcheck: *java-healthcheck
+
+  knowledge-service:
+    restart: unless-stopped
+    build:
+      context: ../knowledge-service
+    environment:
+      <<: *common-env
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+      vault-seed:
+        condition: service_completed_successfully
+    healthcheck: *java-healthcheck
+
+  feature-service:
+    restart: unless-stopped
+    build:
+      context: ../feature-service
+    environment:
+      <<: *common-env
+      ONTOLOGY_BASE_URL: http://ontology-service:8080
+      FEATURE_STATE_DIR: /tmp/cco-feature-streams
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      ontology-service:
+        condition: service_healthy
+    healthcheck: *java-healthcheck
+
+  rul-service:
+    restart: unless-stopped
+    build:
+      context: ../rul-service
+    environment:
+      RUL_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      RUL_KAFKA_FEATURES_TOPIC: reefer.features
+      RUL_KAFKA_PREDICTIONS_TOPIC: reefer.rul.predictions
+      RUL_KAFKA_GROUP_ID: rul-service
+      RUL_MLFLOW_TRACKING_URI: http://mlflow:5000
+      RUL_CONSUMER_ENABLED: "true"
+      RUL_MIN_HISTORY_HOURS: "0"
+      SQLALCHEMY_POOL_SIZE: ${PYTHON_DB_POOL_SIZE:-3}
+      SQLALCHEMY_MAX_OVERFLOW: ${PYTHON_DB_MAX_OVERFLOW:-2}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      mlflow-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  risk-service:
+    restart: unless-stopped
+    build:
+      context: ../risk-service
+    environment:
+      <<: *common-env
+      CCO_RISK_WARNING_THRESHOLD_HOURS: "200"
+      CCO_RISK_CRITICAL_THRESHOLD_HOURS: "100"
+      CCO_RISK_REQUIRED_BREACH_COUNT: "1"
+    depends_on: *app-depends
+    healthcheck: *java-healthcheck
+
+  agent-service:
+    restart: unless-stopped
+    build:
+      context: ../agent-service
+    environment:
+      <<: *common-env
+      AGENT_ENABLED: ${AGENT_ENABLED:-true}
+      KNOWLEDGE_SERVICE_URL: http://knowledge-service:8080
+      AGENT_LLM_MODEL: ${AGENT_LLM_MODEL:-llama3.2:1b}
+      CCO_AGENT_EXTERNAL_CALL_TIMEOUT: ${CCO_AGENT_EXTERNAL_CALL_TIMEOUT:-15s}
+      CCO_AGENT_KAFKA_SEND_TIMEOUT: 5s
+    depends_on:
+      <<: *app-depends
+      knowledge-service:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    healthcheck: *java-healthcheck
+
+  notification-service:
+    restart: unless-stopped
+    build:
+      context: ../notification-service
+    environment:
+      <<: *common-env
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+    depends_on: *app-depends
+    healthcheck: *java-healthcheck
+
+  audit-service:
+    restart: unless-stopped
+    build:
+      context: ../audit-service
+    environment:
+      <<: *common-env
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      vault-seed:
+        condition: service_completed_successfully
+    healthcheck: *java-healthcheck
+
+  tms-integration-service:
+    restart: unless-stopped
+    build:
+      context: ../tms-integration-service
+    environment:
+      <<: *common-env
+      TMS_BASE_URL: http://tms-stub:8080
+      TMS_EXPEDITE_TOKEN: local-expedite-token
+    depends_on: *app-depends
+    healthcheck: *java-healthcheck
+
+  mqtt-kafka-bridge:
+    restart: unless-stopped
+    build:
+      context: ../mqtt-kafka-bridge
+    environment:
+      <<: *common-env
+      MQTT_BROKER_URI: tcp://mqtt:1883
+      MQTT_CLIENT_ID: mqtt-kafka-bridge
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      mqtt:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+
+  console-bff:
+    restart: unless-stopped
+    build:
+      context: ../console-bff
+    environment:
+      <<: *common-env
+      ONTOLOGY_SERVICE_URL: http://ontology-service:8080
+      RISK_SERVICE_URL: http://risk-service:8080
+      NOTIFICATION_SERVICE_URL: http://notification-service:8080
+      AUDIT_SERVICE_URL: http://audit-service:8080
+      AGENT_SERVICE_URL: http://agent-service:8080
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      seed-data:
+        condition: service_completed_successfully
+      ontology-service:
+        condition: service_healthy
+      risk-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      audit-service:
+        condition: service_healthy
+      agent-service:
+        condition: service_healthy
+    healthcheck: *java-healthcheck
+
+  api-gateway:
+    restart: unless-stopped
+    build:
+      context: ../api-gateway
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:8080"
+    environment:
+      <<: *common-env
+      KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/cco/protocol/openid-connect/certs
+      CONSOLE_BFF_URI: http://console-bff:8080
+      ONTOLOGY_SERVICE_URI: http://ontology-service:8080
+      DEVICE_REGISTRY_SERVICE_URI: http://device-registry-service:8080
+      CONSOLE_ORIGIN: http://localhost:5173
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      seed-data:
+        condition: service_completed_successfully
+      console-bff:
+        condition: service_healthy
+      ontology-service:
+        condition: service_healthy
+      device-registry-service:
+        condition: service_healthy
+    healthcheck: *java-healthcheck
+
+  tms-stub:
+    image: wiremock/wiremock:3.9.2
+    command: ["--global-response-templating"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/__admin/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  seed-data:
+    image: ${POSTGRES_CLIENT_IMAGE:-postgres:16-alpine}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      ontology-service:
+        condition: service_healthy
+      device-registry-service:
+        condition: service_healthy
+      knowledge-service:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-cco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cco}
+      SMOKE_CONTAINER_ID: ${SMOKE_CONTAINER_ID:-container-smoke-1}
+      SMOKE_DEVICE_ID: ${SMOKE_DEVICE_ID:-device-smoke-1}
+      SMOKE_CARRIER_ID: ${SMOKE_CARRIER_ID:-carrier-smoke-1}
+    volumes:
+      - ./bootstrap/seed-data.sh:/bootstrap/seed-data.sh:ro
+    command: ["bash", "/bootstrap/seed-data.sh"]
+    restart: "no"
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    profiles: ["observability"]
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ["observability"]
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: ["observability"]
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    profiles: ["observability"]
+    ports:
+      - "${TEMPO_PORT:-3200}:3200"
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo.yml:ro
+    command: ["-config.file=/etc/tempo.yml"]
+
+volumes:
+  postgres-data:
+  minio-data:
+  ollama-data:
+  grafana-data:

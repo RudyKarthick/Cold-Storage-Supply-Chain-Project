@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      repositories:
+        enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWKS_URI:http://localhost:8081/realms/cco/protocol/openid-connect/certs}
+  cloud:
+    gateway:
+      routes:
+        - id: console-bff
+          uri: ${services.console-bff.uri}
+          predicates:
+            - Path=/api/bff/**
+          filters:
+            - CorrelationId
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 200
+                key-resolver: "#{@rateLimitKeyResolver}"
+        - id: ontology
+          uri: ${services.ontology.uri}
+          predicates:
+            - Path=/api/ontology/**
+          filters:
+            - CorrelationId
+        - id: device-registry
+          uri: ${services.device-registry.uri}
+          predicates:
+            - Path=/api/devices/**
+          filters:
+            - CorrelationId
+      default-filters:
+        - RemoveRequestHeader=Cookie
+
+services:
+  console-bff:
+    uri: ${CONSOLE_BFF_URI:http://localhost:8090}
+  ontology:
+    uri: ${ONTOLOGY_SERVICE_URI:http://localhost:8091}
+  device-registry:
+    uri: ${DEVICE_REGISTRY_SERVICE_URI:http://localhost:8092}
+
+cco:
+  gateway:
+    cors:
+      allowed-origins:
+        - ${CONSOLE_ORIGIN:http://localhost:5173}
+    rate-limit:
+      replenish-rate: 100
+      burst-capacity: 200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  tracing:
+    sampling:
+      probability: 1.0

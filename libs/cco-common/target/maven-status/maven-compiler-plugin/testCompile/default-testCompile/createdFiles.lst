@@ -1,0 +1,4 @@
+com/cco/common/time/TimeWindowTest.class
+com/cco/common/error/ApiErrorTest.class
+com/cco/common/correlation/CorrelationIdTest.class
+com/cco/common/units/TemperatureTest.class

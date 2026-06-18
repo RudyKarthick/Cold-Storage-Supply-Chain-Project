@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: device-registry-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: device-registry-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      repositories:
+        enabled: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_device_registry
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+cco:
+  kafka:
+    topics:
+      validated: reefer.telemetry.validated
+      lifecycle: device.lifecycle
+      alerts: device.alerts
+  device-registry:
+    liveness-timeout-minutes: 5
+    shadow-ttl-days: 7
+    battery-threshold: 3.4
+    frozen-sensor-window-seconds: 3600
+    watchdog-fixed-delay: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

@@ -1,0 +1,5 @@
+com/cco/common/correlation/CorrelationId.class
+com/cco/common/error/ApiError.class
+com/cco/common/error/ErrorCode.class
+com/cco/common/time/TimeWindow.class
+com/cco/common/units/Temperature.class

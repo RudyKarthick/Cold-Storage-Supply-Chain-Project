@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_ontology
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+
+logging:
+  level:
+    com.cco.ontology: DEBUG

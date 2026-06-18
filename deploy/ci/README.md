@@ -1,0 +1,172 @@
+# Local Jenkins CI
+
+This Jenkins setup is for local, on-demand CI only. Start it when you want to
+run service verification, then stop it when finished. Do not run it as part of
+the application stack.
+
+Jenkins is intentionally separate from `deploy/docker-compose.yml` so it does
+not compete with the app stack unless you explicitly start it.
+
+## Start Jenkins
+
+From the repository root:
+
+```bash
+docker compose -f deploy/ci/docker-compose.ci.yml up -d
+```
+
+Open:
+
+```text
+http://localhost:8090
+```
+
+The first startup installs the Docker CLI and downloads Apache Maven 3.9.9 into
+a small persistent `jenkins_tools` volume, so it can take a few minutes. Jenkins
+and Maven both run on the image's JDK 21.
+
+## Get the Initial Admin Password
+
+```bash
+docker compose -f deploy/ci/docker-compose.ci.yml exec jenkins \
+  cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
+Paste that value into the Jenkins unlock screen.
+
+## Minimal Plugins
+
+Install the suggested plugins, or at minimum:
+
+- Pipeline
+- Git
+- Docker Pipeline
+
+This repo's `Jenkinsfile` uses a plain declarative pipeline and shell commands.
+The Docker Pipeline plugin is still useful for local Docker/Jenkins workflows.
+
+## Create the Pipeline Job
+
+1. Click **New Item**.
+2. Name it `cold-chain-optimizer-ci`.
+3. Select **Pipeline**.
+4. Under **Pipeline**, choose **Pipeline script from SCM**.
+5. SCM: **Git**.
+6. Repository URL:
+   - If this repo is local only and is a Git checkout, use the mounted path
+     visible inside Jenkins:
+     `/workspace/cold-chain-optimizer`
+   - If you pushed it to GitHub, use the Git URL.
+7. Script Path: `Jenkinsfile`.
+8. Save.
+
+If Jenkins says the local path is not a Git repository, either initialize this
+folder as a Git repo or push it to GitHub and point the job at the Git URL.
+
+For a local-only checkout, initialize the repository before creating/running
+the Jenkins job:
+
+```bash
+cd "/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project"
+git init
+git add .
+git commit -m "Initial local CI snapshot"
+```
+
+Then use this Jenkins Repository URL:
+
+```text
+/workspace/cold-chain-optimizer
+```
+
+Set the branch specifier to:
+
+```text
+*/master
+```
+
+If your local Git branch is `main`, use `*/main` instead.
+
+## Run One Service
+
+Click **Build with Parameters** and set:
+
+```text
+SERVICE=console-bff
+```
+
+The pipeline runs:
+
+```bash
+mvn -pl console-bff -am clean verify
+docker build -t cco-console-bff:ci -f console-bff/Dockerfile console-bff
+```
+
+It fails the build if Maven verification fails or if Surefire/Failsafe reports
+any skipped tests.
+
+## Run All Java Services
+
+Click **Build with Parameters** and set:
+
+```text
+SERVICE=all
+```
+
+This verifies and builds the service modules with Dockerfiles.
+
+These 13 Java/Maven services run `mvn -pl <service> -am clean verify` before
+their Docker image is built:
+
+- `agent-service`
+- `api-gateway`
+- `audit-service`
+- `console-bff`
+- `device-registry-service`
+- `feature-service`
+- `knowledge-service`
+- `mqtt-kafka-bridge`
+- `notification-service`
+- `ontology-service`
+- `risk-service`
+- `telemetry-ingestion-service`
+- `tms-integration-service`
+
+`rul-service` is a Python service in this repo, not a Maven module, so this
+Java-focused Jenkinsfile Docker-builds it but does not run `mvn verify` for it.
+
+The shared libraries `libs/cco-common` and `libs/cco-events` are built as needed
+through Maven `-am`.
+
+## Stop Jenkins
+
+Stop Jenkins when you are done so it frees memory:
+
+```bash
+docker compose -f deploy/ci/docker-compose.ci.yml down
+```
+
+Keep the persistent Jenkins configuration and jobs:
+
+```bash
+docker compose -f deploy/ci/docker-compose.ci.yml down
+```
+
+Delete Jenkins configuration and jobs too:
+
+```bash
+docker compose -f deploy/ci/docker-compose.ci.yml down -v
+```
+
+## Security and Resource Notes
+
+This setup mounts the host Docker socket into Jenkins. That lets Jenkins build
+Docker images, but it effectively grants Jenkins root-equivalent control over
+the host Docker daemon. This is acceptable for local learning/dev CI, but not
+for shared or production Jenkins.
+
+Jenkins and the full app stack are heavy together on a 16 GB Mac. Start Jenkins
+only when you want to run CI, and stop it afterwards.
+
+This CI does not deploy anything. It only runs `mvn verify` and Docker image
+builds.

@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: tms-integration-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: tms-integration-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_tms
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+cco:
+  kafka:
+    publish-timeout: 5s
+    topics:
+      agent-actions-proposed: agent.actions.proposed
+      tms-actions-executed: tms.actions.executed
+      tms-webhooks-inbound: tms.webhooks.inbound
+  tms:
+    base-url: ${TMS_BASE_URL:http://localhost:9099}
+    expedite-token: ${TMS_EXPEDITE_TOKEN:local-expedite-token}
+    retry-attempts: 2
+    retry-wait: 250ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ontology-service
+  config:
+    import: optional:classpath:thermal-profiles.yml
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_ontology
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+cco:
+  ontology:
+    seed-thermal-profiles-on-startup: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

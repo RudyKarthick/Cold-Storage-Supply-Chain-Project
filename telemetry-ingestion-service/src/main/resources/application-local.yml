@@ -1,0 +1,19 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cco_ingest
+    username: cco
+    password: cco
+
+cco:
+  schema-registry:
+    url: http://localhost:8080/apis/registry/v2
+
+logging:
+  level:
+    com.cco.ingestion: DEBUG

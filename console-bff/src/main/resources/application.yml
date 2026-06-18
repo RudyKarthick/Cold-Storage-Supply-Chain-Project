@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: console-bff
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: console-bff-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${RISK_DATABASE:cco_risk}
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+    hikari:
+      maximum-pool-size: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:5}
+      minimum-idle: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:1}
+
+cco:
+  bff:
+    kafka:
+      enabled: true
+    risk-state-snapshot:
+      enabled: true
+    topics:
+      risk-state: reefer.risk.state
+      device-alerts: device.alerts
+    services:
+      ontology-url: ${ONTOLOGY_SERVICE_URL:http://localhost:8091}
+      risk-url: ${RISK_SERVICE_URL:http://localhost:8093}
+      notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8094}
+      audit-url: ${AUDIT_SERVICE_URL:http://localhost:8095}
+      agent-url: ${AGENT_SERVICE_URL:http://localhost:8096}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  tracing:
+    sampling:
+      probability: 1.0

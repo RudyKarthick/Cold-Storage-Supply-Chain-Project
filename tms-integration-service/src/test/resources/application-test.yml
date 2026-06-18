@@ -1,0 +1,4 @@
+cco:
+  tms:
+    retry-attempts: 1
+    retry-wait: 10ms

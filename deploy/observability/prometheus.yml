@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: app-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - telemetry-ingestion-service:8080
+          - device-registry-service:8080
+          - feature-service:8080
+          - risk-service:8080
+          - agent-service:8080
+          - notification-service:8080
+          - audit-service:8080
+          - ontology-service:8080
+          - knowledge-service:8080
+          - tms-integration-service:8080
+          - console-bff:8080
+          - mqtt-kafka-bridge:8080
+          - api-gateway:8080

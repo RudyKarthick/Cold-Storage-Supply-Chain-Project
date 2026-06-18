@@ -1,0 +1,15 @@
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+cco:
+  audit:
+    topics:
+      decision-log: agent.decisions.log
+      tms-actions-executed: tms.actions.executed
+      risk-state: reefer.risk.state
+      notifications-outbound: notifications.outbound

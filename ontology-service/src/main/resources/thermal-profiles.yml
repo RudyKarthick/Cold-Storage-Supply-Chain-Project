@@ -1,0 +1,54 @@
+# Authoritative commodity thermal profiles — consumed by ThermalProfileSeedConfig.
+# Changing values here takes effect on the next service restart (NFR-MAINT-01).
+# Do NOT duplicate these in application.yml; this file is the single source of truth
+# and can be externalized to a ConfigMap in k3s.
+#
+# Fields per commodity:
+#   idealTempCelsius      — target setpoint
+#   minTempCelsius        — lower breach threshold
+#   maxTempCelsius        — upper breach threshold
+#   baselineShelfLifeHours — manufacturer shelf-life at ideal temp (used for RUL cold start EC-MOD-01)
+
+cco:
+  thermal-profiles:
+    profiles:
+      SALMON:
+        ideal-temp-celsius: 0.0
+        min-temp-celsius: -2.0
+        max-temp-celsius: 4.0
+        baseline-shelf-life-hours: 336
+      SHRIMP:
+        ideal-temp-celsius: -1.0
+        min-temp-celsius: -2.0
+        max-temp-celsius: 3.0
+        baseline-shelf-life-hours: 240
+      AVOCADO:
+        ideal-temp-celsius: 5.0
+        min-temp-celsius: 4.0
+        max-temp-celsius: 13.0
+        baseline-shelf-life-hours: 504
+      MANGO:
+        ideal-temp-celsius: 13.0
+        min-temp-celsius: 10.0
+        max-temp-celsius: 15.0
+        baseline-shelf-life-hours: 336
+      INSULIN:
+        ideal-temp-celsius: 4.0
+        min-temp-celsius: 2.0
+        max-temp-celsius: 8.0
+        baseline-shelf-life-hours: 43800
+      FROZEN_VACCINE:
+        ideal-temp-celsius: -20.0
+        min-temp-celsius: -25.0
+        max-temp-celsius: -15.0
+        baseline-shelf-life-hours: 17520
+      GENERIC_PRODUCE:
+        ideal-temp-celsius: 4.0
+        min-temp-celsius: 0.0
+        max-temp-celsius: 10.0
+        baseline-shelf-life-hours: 168
+      GENERIC_PHARMA:
+        ideal-temp-celsius: 4.0
+        min-temp-celsius: 2.0
+        max-temp-celsius: 8.0
+        baseline-shelf-life-hours: 8760

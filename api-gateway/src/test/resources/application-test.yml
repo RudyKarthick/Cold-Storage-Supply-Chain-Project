@@ -1,0 +1,61 @@
+spring:
+  main:
+    web-application-type: reactive
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9999/test-jwks
+  cloud:
+    gateway:
+      routes:
+        - id: console-bff
+          uri: forward:/downstream/bff
+          predicates:
+            - Path=/api/bff/**
+          filters:
+            - CorrelationId
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "#{@denyRateLimiter}"
+                key-resolver: "#{@rateLimitKeyResolver}"
+        - id: ontology
+          uri: forward:/downstream/ontology
+          predicates:
+            - Path=/api/ontology/**
+          filters:
+            - CorrelationId
+        - id: device-registry
+          uri: forward:/downstream/devices
+          predicates:
+            - Path=/api/devices/**
+          filters:
+            - CorrelationId
+      default-filters:
+        - RemoveRequestHeader=Cookie
+
+services:
+  console-bff:
+    uri: forward:/downstream/bff
+  ontology:
+    uri: forward:/downstream/ontology
+  device-registry:
+    uri: forward:/downstream/devices
+
+cco:
+  gateway:
+    cors:
+      allowed-origins:
+        - http://localhost:5173
+    rate-limit:
+      replenish-rate: 1
+      burst-capacity: 1
+
+management:
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: agent-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: agent-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_agent
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+
+cco:
+  agent:
+    enabled: ${AGENT_ENABLED:false}
+    knowledge-service-url: ${KNOWLEDGE_SERVICE_URL:http://localhost:8085}
+    llm-model: ${AGENT_LLM_MODEL:llama3.1}
+    confidence-threshold: 0.80
+    proposals-per-container-window: 1
+    rate-limit-window: 10m
+    allowed-actions:
+      - EXPEDITE
+      - ROLLBACK_EXPEDITE
+    topics:
+      risk-state: reefer.risk.state
+      action-proposed: agent.actions.proposed
+      decision-log: agent.decisions.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics

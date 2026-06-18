@@ -1,0 +1,6 @@
+cco:
+  knowledge:
+    embedding-dimension: 768
+    top-k: 3
+    max-chunk-tokens: 24
+    overlap-tokens: 4

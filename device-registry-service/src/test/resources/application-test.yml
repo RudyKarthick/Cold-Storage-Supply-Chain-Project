@@ -1,0 +1,22 @@
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+cco:
+  kafka:
+    publish-timeout: 5s
+    topics:
+      validated: reefer.telemetry.validated
+      lifecycle: device.lifecycle
+      alerts: device.alerts
+  device-registry:
+    liveness-timeout-minutes: 0
+    shadow-ttl-days: 1
+    battery-threshold: 3.4
+    frozen-sensor-window-seconds: 60
+    watchdog-fixed-delay: 500ms

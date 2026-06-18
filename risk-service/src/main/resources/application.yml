@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: risk-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: risk-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      repositories:
+        enabled: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_risk
+    username: ${POSTGRES_USER:cco}
+    password: ${POSTGRES_PASSWORD:cco}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+cco:
+  kafka:
+    publish-timeout: 5s
+    topics:
+      rul-predictions: reefer.rul.predictions
+      device-alerts: device.alerts
+      risk-state: reefer.risk.state
+  risk:
+    warning-threshold-hours: 24.0
+    critical-threshold-hours: 8.0
+    required-breach-count: 3
+    required-recovery-count: 5
+    uncertainty-threshold-hours: 6.0
+    uncertainty-early-factor: 1.5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0

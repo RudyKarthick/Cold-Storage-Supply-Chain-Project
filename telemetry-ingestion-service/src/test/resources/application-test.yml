@@ -1,0 +1,17 @@
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+cco:
+  schema-registry:
+    url: http://localhost:8080/apis/registry/v2
+  kafka:
+    topics:
+      raw: reefer.telemetry.raw
+      validated: reefer.telemetry.validated
+      quarantine: reefer.telemetry.quarantine

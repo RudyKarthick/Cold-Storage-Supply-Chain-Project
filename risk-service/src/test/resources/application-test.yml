@@ -1,0 +1,23 @@
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+cco:
+  kafka:
+    publish-timeout: 5s
+    topics:
+      rul-predictions: reefer.rul.predictions
+      device-alerts: device.alerts
+      risk-state: reefer.risk.state
+  risk:
+    warning-threshold-hours: 24.0
+    critical-threshold-hours: 8.0
+    required-breach-count: 3
+    required-recovery-count: 5
+    uncertainty-threshold-hours: 6.0
+    uncertainty-early-factor: 1.5

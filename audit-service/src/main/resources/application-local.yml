@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cco_audit
+    username: cco
+    password: cco
+  kafka:
+    bootstrap-servers: localhost:9092

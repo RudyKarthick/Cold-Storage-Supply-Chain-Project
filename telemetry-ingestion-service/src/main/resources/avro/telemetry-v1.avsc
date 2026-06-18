@@ -1,0 +1,19 @@
+{
+  "namespace": "com.cco.events.telemetry",
+  "type": "record",
+  "name": "RawTelemetry",
+  "doc": "Raw sensor reading off reefer.telemetry.raw. Units are device-native; ingestion canonicalizes.",
+  "fields": [
+    {"name": "device_id",        "type": "string"},
+    {"name": "container_id",     "type": "string"},
+    {"name": "sequence_number",  "type": "long"},
+    {"name": "device_timestamp", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "temperature",      "type": "double"},
+    {"name": "temperature_unit", "type": {"type": "enum", "name": "TempUnit", "symbols": ["CELSIUS", "FAHRENHEIT"]}},
+    {"name": "relative_humidity","type": "double"},
+    {"name": "latitude",         "type": "double"},
+    {"name": "longitude",        "type": "double"},
+    {"name": "door_open",        "type": "boolean", "default": false},
+    {"name": "battery_voltage",  "type": "double"}
+  ]
+}

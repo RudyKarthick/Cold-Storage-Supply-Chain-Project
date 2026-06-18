@@ -1,0 +1,11 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+
+cco:
+  feature:
+    input-topic: reefer.telemetry.validated
+    output-topic: reefer.features
+    aggregation-window: 15m
+    grace-period: 2m
+    state-dir: /tmp/cco-feature-streams-test

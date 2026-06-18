@@ -1,0 +1,13 @@
+{
+  "device_id": "device-001",
+  "container_id": "MRKU-123456-7",
+  "sequence_number": 1001,
+  "device_timestamp": "2026-06-11T10:00:00Z",
+  "temperature": 4.2,
+  "temperature_unit": "CELSIUS",
+  "relative_humidity": 82.5,
+  "latitude": 25.7617,
+  "longitude": -80.1918,
+  "door_open": false,
+  "battery_voltage": 3.75
+}
