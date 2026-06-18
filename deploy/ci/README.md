@@ -87,6 +87,16 @@ Set the branch specifier to:
 
 If your local Git branch is `main`, use `*/main` instead.
 
+The CI compose file enables Jenkins' local Git checkout flag:
+
+```text
+-Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+```
+
+That is intentional for this local-only setup because the job reads from the
+mounted `/workspace/cold-chain-optimizer` directory. Do not use that setting for
+a shared Jenkins instance.
+
 ## Run One Service
 
 Click **Build with Parameters** and set:

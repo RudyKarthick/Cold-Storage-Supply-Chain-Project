@@ -13,7 +13,7 @@ services:
     environment:
       JAVA_HOME: "/opt/java/openjdk"
       PATH: "/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-      JAVA_OPTS: "-Xms256m -Xmx1200m"
+      JAVA_OPTS: "-Xms256m -Xmx1200m -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true"
     volumes:
       - jenkins_home:/var/jenkins_home
       - jenkins_tools:/opt/maven
