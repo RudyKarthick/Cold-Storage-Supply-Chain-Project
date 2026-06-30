@@ -8,10 +8,12 @@
 - BFF pass-through endpoint `GET /api/bff/agent/decisions`.
 - Operator console decision-center table backed by the existing agent decision ledger.
 - Non-Docker unit/pass-through tests for the first fleet-wide decision center slice.
+- Minimal incident replay runtime slice with `temp-excursion-basic` scenario, MQTT replay runner, dry-run mode, and non-Docker parser/validation tests.
 
 ### Changed
 
 - Updated V2 planning and service documentation to mark read-only decision browsing as implemented and keep audit-lineage/detail work scoped as follow-up.
+- Updated incident replay documentation to distinguish the implemented local runner from deferred replay lineage, UI, and Docker smoke proof.
 
 ## v1.0-mvp - 2026-06-30
 

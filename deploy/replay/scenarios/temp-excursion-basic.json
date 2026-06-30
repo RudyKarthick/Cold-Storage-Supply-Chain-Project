@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "replay-scenario/v1",
+  "scenarioId": "temp-excursion-basic",
+  "name": "Basic temperature excursion",
+  "description": "A seeded salmon container starts safe, then enters an over-temperature excursion.",
+  "metadata": {
+    "commodityClass": "SALMON",
+    "containerId": "container-replay-1",
+    "deviceId": "device-replay-1",
+    "carrierId": "carrier-replay-1",
+    "expectedOutcome": "risk-warning-or-critical"
+  },
+  "publish": {
+    "entrypoint": "mqtt",
+    "topicTemplate": "reefer/{carrierId}/{containerId}/telemetry",
+    "timeMode": "relative",
+    "defaultIntervalMs": 1000
+  },
+  "events": [
+    {
+      "offsetMs": 0,
+      "sequenceNumber": 1,
+      "temperature": 2.0,
+      "temperatureUnit": "CELSIUS",
+      "relativeHumidity": 85.0,
+      "latitude": 25.7617,
+      "longitude": -80.1918,
+      "doorOpen": false,
+      "batteryVoltage": 3.9
+    },
+    {
+      "offsetMs": 60000,
+      "sequenceNumber": 2,
+      "temperature": 8.0,
+      "temperatureUnit": "CELSIUS",
+      "relativeHumidity": 91.0,
+      "latitude": 25.7717,
+      "longitude": -80.1818,
+      "doorOpen": true,
+      "batteryVoltage": 3.8
+    },
+    {
+      "offsetMs": 120000,
+      "sequenceNumber": 3,
+      "temperature": 9.5,
+      "temperatureUnit": "CELSIUS",
+      "relativeHumidity": 94.0,
+      "latitude": 25.7817,
+      "longitude": -80.1718,
+      "doorOpen": false,
+      "batteryVoltage": 3.8
+    }
+  ],
+  "expectations": {
+    "validatedTelemetry": true,
+    "featureVector": true,
+    "rulPrediction": true,
+    "riskTransition": ["WARNING", "CRITICAL"],
+    "agentDecision": true
+  }
+}

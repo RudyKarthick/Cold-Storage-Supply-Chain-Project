@@ -1,8 +1,21 @@
-# Incident Replay Plan
+# Incident Replay
 
-Status: planning only. No runtime replay behavior is implemented in this slice.
+Status: first minimal runtime slice.
 
-Incident replay is a V2 capability for deterministic local reruns of cold-chain incidents through the existing Watch -> Warn -> Act architecture. The first implementation should exercise the same boundary as device telemetry: MQTT into `mqtt-kafka-bridge`, then the existing Kafka/event pipeline.
+Incident replay is a V2 capability for deterministic local reruns of cold-chain incidents through the existing Watch -> Warn -> Act architecture. The first implementation exercises the same boundary as device telemetry: MQTT into `mqtt-kafka-bridge`, then the existing Kafka/event pipeline.
+
+Implemented now:
+
+- `deploy/replay/scenarios/temp-excursion-basic.json`
+- `deploy/replay/replay_runner.py`
+- non-Docker parser/validation tests under `deploy/replay/tests`
+
+Not implemented yet:
+
+- Docker-backed replay smoke verification.
+- Replay run persistence beyond script output.
+- Event-schema propagation of `replayRunId`.
+- Replay UI or audit-lineage comparison.
 
 ## Goals
 
@@ -15,13 +28,13 @@ Incident replay is a V2 capability for deterministic local reruns of cold-chain 
 
 Use JSON for single-scenario files. NDJSON can be added later for very large scenarios, but the first slice should stay simple and reviewable.
 
-Proposed path convention:
+Path convention:
 
 ```text
 deploy/replay/scenarios/<scenario-id>.json
 ```
 
-Proposed schema:
+Current schema:
 
 ```json
 {
@@ -90,11 +103,11 @@ Every replay run should have metadata separate from the static scenario file:
 - `seed`: optional deterministic random seed if later scenarios synthesize jitter.
 - `timeMode`: `relative` for first implementation; `absolute` can be added later.
 
-The first implementation can keep this metadata in replay-run logs and expected-output files. Event schema changes should be deferred until the team decides how replay identity must appear in audit lineage.
+The first implementation keeps this metadata in script output. Event schema changes are deferred until the team decides how replay identity must appear in audit lineage.
 
 ## System Entry Point
 
-Initial replay events should enter through MQTT:
+Replay events enter through MQTT:
 
 ```text
 reefer/{carrierId}/{containerId}/telemetry
@@ -110,11 +123,11 @@ Kafka publication may be useful later for targeted service tests, but it should 
 
 ## Replay Run ID Propagation
 
-No event schema changes are made in this planning slice.
+No event schema changes are made in this slice.
 
-Proposed V2 approach:
+V2 approach:
 
-1. First implementation: include `replayRunId` in runner logs, output folders, and scenario result files only.
+1. First implementation: include `replayRunId` in runner output only.
 2. Follow-up proposal: add a non-breaking metadata/envelope field to telemetry ingress and downstream events, or add a dedicated replay registry that maps emitted event IDs back to a replay run.
 3. Audit integration: once event metadata is agreed, expose replay lineage in `audit-service` and `console-bff`.
 
@@ -122,7 +135,7 @@ Until schema changes are implemented, replay verification should correlate by ge
 
 ## Minimal First Scenario
 
-Start with `temp-excursion-basic`:
+The first scenario is `temp-excursion-basic`:
 
 - One seeded container, device, carrier, and salmon batch.
 - Two or three telemetry events:
@@ -139,6 +152,29 @@ Start with `temp-excursion-basic`:
 
 This scenario should be deliberately close to `deploy/smoke/smoke-test.sh`, but file-driven and repeatable.
 
+## Run
+
+Validate and print MQTT payloads without Docker:
+
+```bash
+python3 deploy/replay/replay_runner.py \
+  deploy/replay/scenarios/temp-excursion-basic.json \
+  --dry-run \
+  --no-wait \
+  --replay-run-id replay-local-1
+```
+
+Publish to a local MQTT broker:
+
+```bash
+python3 deploy/replay/replay_runner.py \
+  deploy/replay/scenarios/temp-excursion-basic.json \
+  --mqtt-host localhost \
+  --mqtt-port 1883
+```
+
+The published core telemetry payload intentionally does not include `replay_run_id`.
+
 ## Tests Required
 
 Non-Docker tests:
@@ -148,6 +184,12 @@ Non-Docker tests:
 - Topic rendering tests for MQTT topic templates.
 - Dry-run test that converts scenario events into publishable MQTT payloads.
 - Golden-output tests for deterministic ordering and generated timestamps.
+
+Run:
+
+```bash
+python3 -m unittest discover -s deploy/replay/tests
+```
 
 Docker-required tests:
 
@@ -168,7 +210,7 @@ Documentation and fixtures:
 
 Future runner implementation:
 
-- `deploy/replay/replay-runner.*`
+- `deploy/replay/replay_runner.py`
 - `deploy/smoke/smoke-test.sh` if shared helpers are extracted.
 - `deploy/bootstrap/seed-data.sh` if replay-specific seed data is needed.
 
