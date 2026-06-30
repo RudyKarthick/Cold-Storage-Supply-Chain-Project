@@ -231,31 +231,37 @@ Documentation updates required:
 
 Current repository status:
 
-- Mostly missing.
+- Planned, not implemented.
 - Audit service stores hash-chained events and exposes verification/lineage APIs.
 - Smoke scripts publish a synthetic event through the Watch -> Warn -> Act path.
+- `deploy/replay/README.md` defines the proposed scenario format, metadata, MQTT entrypoint, replay ID strategy, first scenario, tests, and affected files.
 - No replay service, replay dataset catalog, replay UI, or deterministic replay runner exists.
 
 Missing components:
 
-- Incident/replay data format.
+- Implemented parser/validator for the proposed scenario JSON format.
 - Replay runner that can publish historical telemetry with controlled timing.
-- Replay metadata and run IDs propagated through events.
+- Replay run result files and correlation strategy.
+- Replay metadata and run IDs propagated through events; schema change is deferred pending a separate proposal.
 - UI for selecting and inspecting replay runs.
 - Audit comparison between original and replayed decisions.
 
 Proposed implementation steps:
 
-1. Define `deploy/replay/README.md` and a JSON/NDJSON scenario format.
-2. Add a replay runner script or service that publishes telemetry to the same MQTT/Kafka boundary used by MVP.
-3. Add replay run identifiers to event metadata where needed.
-4. Add replay fixture scenarios: normal transit, temperature excursion, telemetry loss, OOD commodity, and human approval.
-5. Add an audit query or BFF view to compare replay output to expected transitions.
+1. Add a scenario parser/validator for the JSON format documented in `deploy/replay/README.md`.
+2. Add a dry-run mode that renders MQTT topics and payloads without publishing.
+3. Add a replay runner script that publishes through MQTT topic `reefer/{carrierId}/{containerId}/telemetry`.
+4. Add `temp-excursion-basic` as the minimal first file-driven scenario.
+5. Store replay run metadata and output under a run directory keyed by `replayRunId`.
+6. Add replay run identifiers to event metadata only after a separate event-schema proposal is accepted.
+7. Add fixture scenarios later: normal transit, telemetry loss, OOD commodity, and human approval.
+8. Add an audit query or BFF view to compare replay output to expected transitions after replay identity is traceable.
 
 Services/files likely affected:
 
 - `deploy/replay/`
 - `deploy/smoke/smoke-test.sh`
+- `deploy/bootstrap/seed-data.sh`
 - `telemetry-ingestion-service`
 - `mqtt-kafka-bridge`
 - `audit-service`
@@ -267,6 +273,8 @@ Tests required:
 
 - Replay parser unit tests.
 - Replay runner dry-run tests.
+- MQTT topic-template rendering tests.
+- Scenario metadata validation tests.
 - Docker-backed replay smoke test.
 - Audit lineage regression test for replay IDs.
 - Golden-file checks for expected incident outcomes.
