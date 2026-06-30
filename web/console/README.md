@@ -18,11 +18,12 @@ the current API Gateway and `console-bff` contracts.
   - `telemetryLost=true`: grey/hollow
 - Opens a read-only detail panel from `GET /api/bff/containers/{containerId}`.
 - Lists open alerts from `GET /api/bff/alerts/open`.
+- Shows the read-only fleet-wide agent decision log from `GET /api/bff/agent/decisions`.
 - Allows alert acknowledge and snooze actions through the BFF.
 - Shows pending human approvals from the agent status endpoint and allows approve/reject.
 - Shows and toggles the operator kill switch with explicit browser confirmation.
 
-`FleetView`, `ContainerDetailView`, `AlertView`, and `AgentStatusView` TypeScript types mirror
+`FleetView`, `ContainerDetailView`, `AlertView`, `AgentStatusView`, and `AgentDecisionPage` TypeScript types mirror
 the current `console-bff` Java DTOs. No additional API fields are assumed.
 
 ## Current Limitations
@@ -31,9 +32,8 @@ the current `console-bff` Java DTOs. No additional API fields are assumed.
 uses deterministic placeholder coordinates derived from `containerId` so the live map is usable
 now. Replace this when `console-bff` exposes real container positions.
 
-No BFF endpoint currently exposes a fleet-wide agent decision log list. Decision lineage is
-available through container details when upstream audit data exists; the fleet-wide decision-log
-page states this limitation in-app.
+The decision log page is read-only and shows only existing ledger fields. It does not yet join
+decision rows to audit lineage, original RUL predictions, or telemetry replay records.
 
 The console uses polling for V1. SSE/WebSocket live updates are deferred.
 
@@ -98,6 +98,7 @@ http://localhost:8080/api/bff/fleet
 http://localhost:8080/api/bff/containers/{containerId}
 http://localhost:8080/api/bff/alerts/open
 http://localhost:8080/api/bff/agent/status
+http://localhost:8080/api/bff/agent/decisions
 ```
 
 ## Build

@@ -16,6 +16,7 @@ import com.cco.events.risk.RiskStateTransition;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Instant;
@@ -138,6 +139,11 @@ class AggregationServiceTest {
         }
 
         @Override
+        public JsonNode decisions(MultiValueMap<String, String> queryParams) {
+            throw new AssertionError("unused fake method");
+        }
+
+        @Override
         public Object setKillSwitch(KillSwitchRequest request) {
             throw new AssertionError("unused fake method");
         }
@@ -157,6 +163,11 @@ class AggregationServiceTest {
         @Override
         public AgentStatusView status() {
             throw notFound();
+        }
+
+        @Override
+        public JsonNode decisions(MultiValueMap<String, String> queryParams) {
+            throw new AssertionError("unused fake method");
         }
 
         @Override

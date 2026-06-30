@@ -1,5 +1,18 @@
 # Changelog
 
+## v2-development - Unreleased
+
+### Added
+
+- Read-only `GET /agent/decisions` endpoint in `agent-service` for paginated decision ledger browsing with basic filters.
+- BFF pass-through endpoint `GET /api/bff/agent/decisions`.
+- Operator console decision-center table backed by the existing agent decision ledger.
+- Non-Docker unit/pass-through tests for the first fleet-wide decision center slice.
+
+### Changed
+
+- Updated V2 planning and service documentation to mark read-only decision browsing as implemented and keep audit-lineage/detail work scoped as follow-up.
+
 ## v1.0-mvp - 2026-06-30
 
 ### Added

@@ -44,6 +44,28 @@ export interface AgentStatusView {
   pendingApprovals: AgentApproval[];
 }
 
+export interface AgentDecisionPage {
+  items: AgentDecisionRecord[];
+  page: number;
+  size: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+export interface AgentDecisionRecord {
+  decisionId: string;
+  containerId: string;
+  outcome: string;
+  source: string | null;
+  confidence: number | null;
+  reason: string | null;
+  actionType: string | null;
+  humanApprovalRequired: boolean;
+  proposedAction?: unknown;
+  guardrails?: unknown;
+  decidedAt: string | null;
+}
+
 export interface AgentApproval {
   decisionId?: string;
   containerId?: string;

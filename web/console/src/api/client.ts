@@ -1,4 +1,12 @@
-import type { AgentStatusView, AlertView, ContainerDetailView, FleetView, KillSwitchRequest, SnoozeRequest } from './types';
+import type {
+  AgentDecisionPage,
+  AgentStatusView,
+  AlertView,
+  ContainerDetailView,
+  FleetView,
+  KillSwitchRequest,
+  SnoozeRequest
+} from './types';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -56,6 +64,11 @@ export function snoozeAlert(alertId: string, requestBody: SnoozeRequest, token: 
 
 export function fetchAgentStatus(token: string): Promise<AgentStatusView> {
   return request<AgentStatusView>('/api/bff/agent/status', token);
+}
+
+export function fetchAgentDecisions(token: string, page = 0, size = 25): Promise<AgentDecisionPage> {
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  return request<AgentDecisionPage>(`/api/bff/agent/decisions?${query.toString()}`, token);
 }
 
 export function setKillSwitch(requestBody: KillSwitchRequest, token: string): Promise<unknown> {

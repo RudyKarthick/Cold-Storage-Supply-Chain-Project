@@ -14,11 +14,15 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -89,6 +93,29 @@ class CommandPassThroughIT {
         WIREMOCK.verify(postRequestedFor(urlEqualTo("/agent/kill-switch")));
         WIREMOCK.verify(postRequestedFor(urlEqualTo("/agent/approvals/decision-1/approve")));
         WIREMOCK.verify(postRequestedFor(urlEqualTo("/agent/approvals/decision-2/reject")));
+    }
+
+    @Test
+    void agentDecisionsQueryIsForwardedToAgentService() {
+        WIREMOCK.stubFor(get(urlPathEqualTo("/agent/decisions"))
+                .withQueryParam("containerId", equalTo("container-1"))
+                .withQueryParam("outcome", equalTo("PROPOSE"))
+                .withQueryParam("page", equalTo("0"))
+                .withQueryParam("size", equalTo("10"))
+                .willReturn(okJson("""
+                        {"items":[{"decisionId":"decision-1","containerId":"container-1","outcome":"PROPOSE"}],"page":0,"size":10,"totalItems":1,"totalPages":1}
+                        """)));
+
+        String body = restTemplate.getForObject(
+                "/api/bff/agent/decisions?containerId=container-1&outcome=PROPOSE&page=0&size=10",
+                String.class);
+
+        assertThat(body).contains("\"decisionId\":\"decision-1\"");
+        WIREMOCK.verify(getRequestedFor(urlPathEqualTo("/agent/decisions"))
+                .withQueryParam("containerId", equalTo("container-1"))
+                .withQueryParam("outcome", equalTo("PROPOSE"))
+                .withQueryParam("page", equalTo("0"))
+                .withQueryParam("size", equalTo("10")));
     }
 
     private HttpEntity<String> json(String body) {

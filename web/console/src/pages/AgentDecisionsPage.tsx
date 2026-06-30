@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { approveAgentDecision, fetchAgentStatus, rejectAgentDecision } from '../api/client';
-import type { AgentApproval } from '../api/types';
+import { approveAgentDecision, fetchAgentDecisions, fetchAgentStatus, rejectAgentDecision } from '../api/client';
+import type { AgentApproval, AgentDecisionRecord } from '../api/types';
 
 const pollIntervalMs = Number(import.meta.env.VITE_AGENT_POLL_INTERVAL_MS ?? 5000);
+const decisionPageSize = Number(import.meta.env.VITE_AGENT_DECISION_PAGE_SIZE ?? 25);
 
 function text(value: unknown, fallback = 'Unknown'): string {
   return typeof value === 'string' && value.trim().length > 0 ? value : fallback;
@@ -24,11 +25,32 @@ function normalizeApprovals(raw: AgentApproval[]): AgentApproval[] {
   return raw.flatMap((entry) => (Array.isArray(entry) ? (entry as AgentApproval[]) : [entry]));
 }
 
+function formatDate(value: string | null): string {
+  if (!value) {
+    return 'No timestamp';
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+function confidence(value: number | null): string {
+  return typeof value === 'number' ? `${Math.round(value * 100)}%` : 'n/a';
+}
+
+function statusLabel(decision: AgentDecisionRecord): string {
+  return decision.actionType || decision.outcome || 'Unknown';
+}
+
 export function AgentDecisionsPage({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const statusQuery = useQuery({
     queryKey: ['agent', 'status'],
     queryFn: () => fetchAgentStatus(token),
+    refetchInterval: pollIntervalMs
+  });
+  const decisionsQuery = useQuery({
+    queryKey: ['agent', 'decisions', decisionPageSize],
+    queryFn: () => fetchAgentDecisions(token, 0, decisionPageSize),
     refetchInterval: pollIntervalMs
   });
 
@@ -43,6 +65,7 @@ export function AgentDecisionsPage({ token }: { token: string }) {
   });
 
   const approvals = normalizeApprovals(statusQuery.data?.pendingApprovals ?? []);
+  const decisions = decisionsQuery.data?.items ?? [];
 
   return (
     <main className="page-surface split-page">
@@ -53,10 +76,46 @@ export function AgentDecisionsPage({ token }: { token: string }) {
             <h2>Decision Log</h2>
           </div>
         </div>
-        <div className="state-panel">
-          No BFF endpoint currently exposes the agent decision log as a fleet-wide list.
-          Decision lineage is available inside individual container details when upstream audit data exists.
-        </div>
+        {decisionsQuery.isLoading ? <div className="state-panel">Loading decision log...</div> : null}
+        {decisionsQuery.isError ? <div className="state-panel error">Could not load /api/bff/agent/decisions.</div> : null}
+        {!decisionsQuery.isLoading && !decisionsQuery.isError && decisions.length === 0 ? (
+          <div className="state-panel">No agent decisions have been recorded.</div>
+        ) : null}
+        {decisions.length > 0 ? (
+          <div className="decision-table-wrap">
+            <table className="decision-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Container</th>
+                  <th>Status</th>
+                  <th>Source</th>
+                  <th>Confidence</th>
+                  <th>Reason</th>
+                  <th>Outcome</th>
+                  <th>HITL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {decisions.map((decision) => (
+                  <tr key={decision.decisionId}>
+                    <td>{formatDate(decision.decidedAt)}</td>
+                    <td>{decision.containerId}</td>
+                    <td>{statusLabel(decision)}</td>
+                    <td>{decision.source ?? 'n/a'}</td>
+                    <td>{confidence(decision.confidence)}</td>
+                    <td>{decision.reason ?? 'n/a'}</td>
+                    <td>{decision.outcome}</td>
+                    <td>{decision.humanApprovalRequired ? 'Required' : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="table-footer">
+              Showing {decisions.length} of {decisionsQuery.data?.totalItems ?? decisions.length}
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section>
