@@ -2,8 +2,8 @@
 
 React + TypeScript + Vite operator console for the Cold Chain Optimizer platform.
 
-This milestone implements the foundation and live fleet map only. Alerts, agent decisions,
-and kill-switch navigation slots are present but intentionally disabled for the next console pass.
+This milestone implements the V1 MVP operator console surfaces that are backed by
+the current API Gateway and `console-bff` contracts.
 
 ## What It Does
 
@@ -17,15 +17,25 @@ and kill-switch navigation slots are present but intentionally disabled for the 
   - `CRITICAL`: red
   - `telemetryLost=true`: grey/hollow
 - Opens a read-only detail panel from `GET /api/bff/containers/{containerId}`.
+- Lists open alerts from `GET /api/bff/alerts/open`.
+- Allows alert acknowledge and snooze actions through the BFF.
+- Shows pending human approvals from the agent status endpoint and allows approve/reject.
+- Shows and toggles the operator kill switch with explicit browser confirmation.
 
 `FleetView`, `ContainerDetailView`, `AlertView`, and `AgentStatusView` TypeScript types mirror
 the current `console-bff` Java DTOs. No additional API fields are assumed.
 
-## Current Limitation
+## Current Limitations
 
 `GET /api/bff/fleet` currently returns risk and alert state but no latitude/longitude. The map
 uses deterministic placeholder coordinates derived from `containerId` so the live map is usable
 now. Replace this when `console-bff` exposes real container positions.
+
+No BFF endpoint currently exposes a fleet-wide agent decision log list. Decision lineage is
+available through container details when upstream audit data exists; the fleet-wide decision-log
+page states this limitation in-app.
+
+The console uses polling for V1. SSE/WebSocket live updates are deferred.
 
 ## Environment
 
@@ -86,6 +96,8 @@ Log in through Keycloak. The app calls:
 ```text
 http://localhost:8080/api/bff/fleet
 http://localhost:8080/api/bff/containers/{containerId}
+http://localhost:8080/api/bff/alerts/open
+http://localhost:8080/api/bff/agent/status
 ```
 
 ## Build
@@ -116,3 +128,18 @@ ENV_FILE=deploy/.env.example deploy/smoke/smoke-test.sh
 ```
 
 The fleet map should refresh automatically and show the smoke container as `CRITICAL` within a few seconds.
+
+## Verification Notes
+
+The TypeScript/Vite production build is the primary local console verification:
+
+```bash
+npm run build
+```
+
+If Homebrew `node` is broken locally, run the same build with a working NVM Node binary:
+
+```bash
+/Users/rudykarthick/.nvm/versions/node/v20.19.5/bin/node ./node_modules/typescript/bin/tsc -b
+/Users/rudykarthick/.nvm/versions/node/v20.19.5/bin/node ./node_modules/vite/bin/vite.js build
+```

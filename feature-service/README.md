@@ -74,8 +74,12 @@ open target/site/jacoco/index.html
 
 ## Current Limitations
 
-- Ontology tolerance lookup is still represented by `ToleranceLookupPort`; production REST lookup is not implemented yet.
+- Ontology tolerance lookup is implemented through `OntologyToleranceAdapter` against
+  `ontology-service`'s `/containers/graph-query` endpoint. Tests still use
+  `FakeToleranceLookup` for deterministic topology coverage.
 - Tests use `TopologyTestDriver`, not a production Kafka/Testcontainers pipeline.
 - Schema Registry compatibility is not implemented or tested yet.
 - Windowing is simplified to cumulative per-key state; production hopping/tumbling window policy is still pending.
 - Humidity target is fixed at `85%RH` in the MVP computation and should move to commodity/ontology configuration later.
+- `KafkaFeaturePublisher` is intentionally unused in V1 because the Kafka Streams
+  topology emits `reefer.features` directly.

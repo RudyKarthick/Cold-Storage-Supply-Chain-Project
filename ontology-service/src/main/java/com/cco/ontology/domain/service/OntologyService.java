@@ -12,11 +12,6 @@ import java.util.Optional;
 
 /**
  * Application-layer orchestrator. Wires ports → domain services → returns results to the API.
- *
- * <p>TODO FR-ONT-01: implement resolveGraph() — load relations from store, build resolver, call resolve()
- * <p>TODO FR-ONT-03: implement getThermalProfile() — delegate to ThermalProfileStorePort
- * <p>TODO FR-ONT-04: implement resolveTightestTolerance() — load batch profiles, delegate to ThermalProfileService
- * <p>TODO EC-BIZ-03: implement registerAssignment() / closeAssignment() for mid-shipment changes
  */
 @Service
 public class OntologyService {
@@ -41,7 +36,6 @@ public class OntologyService {
 
     /**
      * Resolves the entity graph for a container as it existed at the given timestamp. FR-ONT-01.
-     * TODO FR-ONT-01: load all edges from relationStore, build TemporalGraphResolver, call resolve()
      */
     public Optional<ResolvedGraph> resolveGraph(String containerId, Instant asOf) {
         var container = containerStore.findById(containerId);
@@ -72,7 +66,6 @@ public class OntologyService {
 
     /**
      * Returns the thermal profile for a batch. FR-ONT-03.
-     * TODO FR-ONT-03: batchStore.findById → thermalProfileStore.findByCommodityClass
      */
     public Optional<ThermalProfile> getThermalProfile(String batchId) {
         return batchStore.findById(batchId)
@@ -92,8 +85,8 @@ public class OntologyService {
     }
 
     /**
-     * Closes the current active relation and opens a new one. EC-BIZ-03.
-     * TODO EC-BIZ-03: close old edge (set validTo = now), persist new edge
+     * Opens a new relation for the requested assignment type.
+     * V1 read paths support as-of reassignment; a public assignment write API is deferred.
      */
     public void reassign(String containerId, String newToId,
                          TemporalRelation.RelationType type, Instant effectiveAt) {

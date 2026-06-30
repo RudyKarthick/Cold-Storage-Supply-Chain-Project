@@ -19,10 +19,6 @@ import java.util.Optional;
  *   <li>FR-ONT-02: reefer reuse — same container ID, different batch per shipment window
  *   <li>EC-BIZ-03: mid-shipment reassignment resolves correctly through closed/open edges
  * </ul>
- *
- * <p>TODO FR-ONT-01: implement resolve() — filter TemporalRelation.activeAt(asOf) for each edge type
- * <p>TODO FR-ONT-02: verify no two CONTAINER_BATCH edges are simultaneously active for same container
- * <p>TODO EC-BIZ-03: test with fixtures that close one CONTAINER_CARRIER edge and open another
  */
 public class TemporalGraphResolver {
 
@@ -49,8 +45,6 @@ public class TemporalGraphResolver {
 
     /**
      * Returns the graph snapshot for {@code containerId} at {@code asOf}.
-     *
-     * <p>TODO FR-ONT-01: implement
      */
     public Optional<ResolvedGraph> resolve(String containerId, Instant asOf) {
         var container = containers.stream()
@@ -124,7 +118,6 @@ public class TemporalGraphResolver {
     List<TemporalRelation> activeEdgesAt(String fromId,
                                           TemporalRelation.RelationType type,
                                           Instant asOf) {
-        // TODO FR-ONT-01: implement filter
         return relations.stream()
                 .filter(r -> r.fromId().equals(fromId))
                 .filter(r -> r.type() == type)

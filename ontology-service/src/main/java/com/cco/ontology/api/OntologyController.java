@@ -13,10 +13,6 @@ import java.time.Instant;
  * As-of graph queries for the supply-chain entity graph.
  *
  * <p>SRS: FR-ONT-01 (as-of resolution), FR-ONT-02 (reefer reuse), EC-BIZ-03 (mid-shipment reassignment).
- *
- * <p>TODO FR-ONT-01: wire OntologyService.resolveGraph(containerId, asOf)
- * <p>TODO FR-ONT-02: ensure returned graph reflects correct container-batch mapping at asOf
- * <p>TODO EC-BIZ-03: verify reassignment edge valid_from/valid_to selects the right snapshot
  */
 @RestController
 @RequestMapping("/containers")

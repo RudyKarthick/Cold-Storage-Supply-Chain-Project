@@ -16,9 +16,6 @@ import java.util.Optional;
  *   <li>FR-ONT-04: for mixed loads, return the profile with the tightest (most restrictive) tolerance
  *   <li>NFR-MAINT-01: profiles are data, not code — caller injects them from the store
  * </ul>
- *
- * <p>TODO FR-ONT-03: implement findProfile()
- * <p>TODO FR-ONT-04: implement resolveTightest() — delegate to ThermalProfile.tighterOf()
  */
 public class ThermalProfileService {
 
@@ -30,7 +27,6 @@ public class ThermalProfileService {
 
     /**
      * Returns the thermal profile for a given commodity class.
-     * TODO FR-ONT-03: implement
      */
     public Optional<ThermalProfile> findProfile(CommodityClass commodityClass) {
         return profiles.stream()
@@ -41,8 +37,6 @@ public class ThermalProfileService {
     /**
      * Given a set of commodity classes in a mixed load, returns the single most
      * restrictive thermal profile. FR-ONT-04.
-     *
-     * <p>TODO FR-ONT-04: fold over profiles using ThermalProfile.tighterOf()
      */
     public Optional<ThermalProfile> resolveTightest(List<CommodityClass> commodityClasses) {
         return commodityClasses.stream()

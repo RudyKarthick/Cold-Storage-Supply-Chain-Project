@@ -69,10 +69,10 @@
   feature producer can drive `reefer.rul.predictions` without changing feature
   computation logic.
 
-- The prompt says "16 application services", but this workspace currently
-  contains 15 runnable application directories: 14 Java services plus the Python
-  `rul-service`. The compose file includes every runnable application directory
-  present in the repository.
+- The presentation originally said "16 microservices", but this workspace
+  currently contains 14 backend application services in compose: 13 Java/Spring
+  services plus the Python `rul-service`. The React console is a separate
+  frontend app under `web/console`, not a backend microservice.
 
 - The initially selected `ghcr.io/mlflow/mlflow:v2.19.0` image was denied by
   the registry during local pull. Compose now runs MLflow from `python:3.12-slim`

@@ -12,9 +12,6 @@ import java.time.Instant;
  *
  * <p>SRS: FR-ONT-03 (thermal profiles config-driven), FR-ONT-04 (mixed-load tightest tolerance),
  * FR-ONT-05 (sensor placement), NFR-MAINT-01 (thresholds never hardcoded).
- *
- * <p>TODO FR-ONT-03: wire OntologyService.getThermalProfile(batchId)
- * <p>TODO FR-ONT-04: wire OntologyService.resolveTightestTolerance(containerId, asOf)
  */
 @RestController
 @RequestMapping("/batches")

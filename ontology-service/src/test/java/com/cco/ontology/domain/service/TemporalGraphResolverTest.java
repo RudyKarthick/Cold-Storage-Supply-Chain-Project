@@ -1,8 +1,9 @@
 package com.cco.ontology.domain.service;
 
-import com.cco.ontology.domain.model.*;
+import com.cco.ontology.domain.model.CommodityClass;
+import com.cco.ontology.domain.model.Sensor;
+import com.cco.ontology.domain.model.TemporalRelation;
 import com.cco.ontology.support.OntologyFixtures;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -11,147 +12,122 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * PURE unit tests — zero infra, no Testcontainers, no Spring context.
- * All data is in-memory; these must be fast (<1 s total).
- *
- * <p>Critical correctness scenarios per the architecture:
- * <ul>
- *   <li>FR-ONT-01: as-of resolves the correct snapshot
- *   <li>FR-ONT-02: reefer reuse — different batches in different time windows
- *   <li>EC-BIZ-03: mid-shipment reassignment
- * </ul>
- *
+ * Pure unit tests for ontology as-of graph resolution.
  */
 class TemporalGraphResolverTest {
 
-    @Nested
-    class AsOfResolution {
+    @Test
+    void returnsGraphActiveAtRequestedTimestamp() {
+        var resolver = OntologyFixtures.resolverWithSingleShipment();
 
-        @Test
-        void returnsGraphActiveAtRequestedTimestamp() {
-            var resolver = OntologyFixtures.resolverWithSingleShipment();
+        var graph = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_MIDPOINT);
 
-            var graph = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_MIDPOINT);
-
-            assertThat(graph).isPresent();
-            assertThat(graph.get().container().containerId()).isEqualTo("container-1");
-            assertThat(graph.get().batch().batchId()).isEqualTo("batch-1");
-            assertThat(graph.get().sensors()).extracting(Sensor::sensorId).containsExactly("sensor-1");
-            assertThat(graph.get().carrier().carrierId()).isEqualTo("carrier-1");
-            assertThat(graph.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.SALMON);
-        }
-
-        @Test
-        void returnsEmptyWhenNoRelationActiveAtTimestamp() {
-            var resolver = OntologyFixtures.resolverWithSingleShipment();
-
-            assertThat(resolver.resolve("container-1", Instant.EPOCH)).isEmpty();
-        }
-
-        @Test
-        void validFromBoundaryIsIncluded() {
-            var resolver = OntologyFixtures.resolverWithSingleShipment();
-
-            var graph = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_START);
-
-            assertThat(graph).isPresent();
-            assertThat(graph.get().batch().batchId()).isEqualTo("batch-1");
-        }
-
-        @Test
-        void validToBoundaryIsExcluded() {
-            var resolver = OntologyFixtures.resolverWithSingleShipment();
-
-            assertThat(resolver.resolve("container-1", OntologyFixtures.SHIPMENT_END)).isEmpty();
-        }
+        assertThat(graph).isPresent();
+        assertThat(graph.get().container().containerId()).isEqualTo("container-1");
+        assertThat(graph.get().batch().batchId()).isEqualTo("batch-1");
+        assertThat(graph.get().sensors()).extracting(Sensor::sensorId).containsExactly("sensor-1");
+        assertThat(graph.get().carrier().carrierId()).isEqualTo("carrier-1");
+        assertThat(graph.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.SALMON);
     }
 
-    @Nested
-    class ReeferReuse {
+    @Test
+    void returnsEmptyWhenNoRelationActiveAtTimestamp() {
+        var resolver = OntologyFixtures.resolverWithSingleShipment();
 
-        @Test
-        void twoShipmentsOnSameContainerResolveIndependently() {
-            var resolver = OntologyFixtures.resolverWithReeferReuse();
-
-            var shipment1 = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_1_MIDPOINT);
-            var shipment2 = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_MIDPOINT);
-
-            assertThat(shipment1).isPresent();
-            assertThat(shipment1.get().batch().batchId()).isEqualTo("batch-1");
-            assertThat(shipment1.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.SALMON);
-            assertThat(shipment2).isPresent();
-            assertThat(shipment2.get().batch().batchId()).isEqualTo("batch-2");
-            assertThat(shipment2.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.AVOCADO);
-        }
+        assertThat(resolver.resolve("container-1", Instant.EPOCH)).isEmpty();
     }
 
-    @Nested
-    class MidShipmentReassignment {
+    @Test
+    void validFromBoundaryIsIncluded() {
+        var resolver = OntologyFixtures.resolverWithSingleShipment();
 
-        @Test
-        void carrierReassignmentResolvesCorrectCarrierAtEachPoint() {
-            var resolver = OntologyFixtures.resolverWithCarrierReassignment();
+        var graph = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_START);
 
-            var before = resolver.resolve("container-1", OntologyFixtures.BEFORE_REASSIGNMENT);
-            var after = resolver.resolve("container-1", OntologyFixtures.AFTER_REASSIGNMENT);
-
-            assertThat(before).isPresent();
-            assertThat(before.get().carrier().carrierId()).isEqualTo("carrier-old");
-            assertThat(after).isPresent();
-            assertThat(after.get().carrier().carrierId()).isEqualTo("carrier-new");
-        }
+        assertThat(graph).isPresent();
+        assertThat(graph.get().batch().batchId()).isEqualTo("batch-1");
     }
 
-    @Nested
-    class ActiveEdgesHelper {
+    @Test
+    void validToBoundaryIsExcluded() {
+        var resolver = OntologyFixtures.resolverWithSingleShipment();
 
-        @Test
-        void activeEdgesAtFiltersCorrectlyByTimeAndType() {
-            var validFrom = Instant.parse("2026-06-01T00:00:00Z");
-            var validTo   = Instant.parse("2026-06-30T00:00:00Z");
-            var inside    = Instant.parse("2026-06-15T00:00:00Z");
-            var outside   = Instant.parse("2026-07-01T00:00:00Z");
+        assertThat(resolver.resolve("container-1", OntologyFixtures.SHIPMENT_END)).isEmpty();
+    }
 
-            var edge = new TemporalRelation("c1", "b1",
-                    TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, validTo);
+    @Test
+    void twoShipmentsOnSameContainerResolveIndependently() {
+        var resolver = OntologyFixtures.resolverWithReeferReuse();
 
-            var resolver = new TemporalGraphResolver(
-                    List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+        var shipment1 = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_1_MIDPOINT);
+        var shipment2 = resolver.resolve("container-1", OntologyFixtures.SHIPMENT_MIDPOINT);
 
-            assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, inside))
-                    .hasSize(1);
-            assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, outside))
-                    .isEmpty();
-        }
+        assertThat(shipment1).isPresent();
+        assertThat(shipment1.get().batch().batchId()).isEqualTo("batch-1");
+        assertThat(shipment1.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.SALMON);
+        assertThat(shipment2).isPresent();
+        assertThat(shipment2.get().batch().batchId()).isEqualTo("batch-2");
+        assertThat(shipment2.get().effectiveProfile().commodityClass()).isEqualTo(CommodityClass.AVOCADO);
+    }
 
-        @Test
-        void openIntervalEdgeIsActiveAfterValidFrom() {
-            var validFrom = Instant.parse("2026-06-01T00:00:00Z");
-            var edge = new TemporalRelation("c1", "b1",
-                    TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, null); // open
+    @Test
+    void carrierReassignmentResolvesCorrectCarrierAtEachPoint() {
+        var resolver = OntologyFixtures.resolverWithCarrierReassignment();
 
-            var resolver = new TemporalGraphResolver(
-                    List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+        var before = resolver.resolve("container-1", OntologyFixtures.BEFORE_REASSIGNMENT);
+        var after = resolver.resolve("container-1", OntologyFixtures.AFTER_REASSIGNMENT);
 
-            assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH,
-                    Instant.parse("2026-12-01T00:00:00Z")))
-                    .hasSize(1);
-        }
+        assertThat(before).isPresent();
+        assertThat(before.get().carrier().carrierId()).isEqualTo("carrier-old");
+        assertThat(after).isPresent();
+        assertThat(after.get().carrier().carrierId()).isEqualTo("carrier-new");
+    }
 
-        @Test
-        void validFromIsInclusiveAndValidToIsExclusive() {
-            var validFrom = Instant.parse("2026-06-01T00:00:00Z");
-            var validTo = Instant.parse("2026-06-30T00:00:00Z");
-            var edge = new TemporalRelation("c1", "b1",
-                    TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, validTo);
+    @Test
+    void activeEdgesAtFiltersCorrectlyByTimeAndType() {
+        var validFrom = Instant.parse("2026-06-01T00:00:00Z");
+        var validTo = Instant.parse("2026-06-30T00:00:00Z");
+        var inside = Instant.parse("2026-06-15T00:00:00Z");
+        var outside = Instant.parse("2026-07-01T00:00:00Z");
 
-            var resolver = new TemporalGraphResolver(
-                    List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+        var edge = new TemporalRelation("c1", "b1",
+                TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, validTo);
 
-            assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, validFrom))
-                    .hasSize(1);
-            assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, validTo))
-                    .isEmpty();
-        }
+        var resolver = new TemporalGraphResolver(
+                List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, inside))
+                .hasSize(1);
+        assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, outside))
+                .isEmpty();
+    }
+
+    @Test
+    void openIntervalEdgeIsActiveAfterValidFrom() {
+        var validFrom = Instant.parse("2026-06-01T00:00:00Z");
+        var edge = new TemporalRelation("c1", "b1",
+                TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, null);
+
+        var resolver = new TemporalGraphResolver(
+                List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH,
+                Instant.parse("2026-12-01T00:00:00Z")))
+                .hasSize(1);
+    }
+
+    @Test
+    void validFromIsInclusiveAndValidToIsExclusive() {
+        var validFrom = Instant.parse("2026-06-01T00:00:00Z");
+        var validTo = Instant.parse("2026-06-30T00:00:00Z");
+        var edge = new TemporalRelation("c1", "b1",
+                TemporalRelation.RelationType.CONTAINER_BATCH, validFrom, validTo);
+
+        var resolver = new TemporalGraphResolver(
+                List.of(edge), List.of(), List.of(), List.of(), List.of(), List.of());
+
+        assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, validFrom))
+                .hasSize(1);
+        assertThat(resolver.activeEdgesAt("c1", TemporalRelation.RelationType.CONTAINER_BATCH, validTo))
+                .isEmpty();
     }
 }

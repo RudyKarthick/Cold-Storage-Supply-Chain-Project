@@ -14,9 +14,6 @@ import java.util.Map;
 /**
  * Loads thermal profiles from {@code thermal-profiles.yml} into the DB at startup.
  * This ensures profiles are config-driven and can be updated without a code change (NFR-MAINT-01).
- *
- * <p>TODO FR-ONT-03: bind CommodityProfileProperties from thermal-profiles.yml and upsert into DB
- * <p>TODO NFR-MAINT-01: if a profile already exists, update it (so a config change is picked up on restart)
  */
 @Configuration
 public class ThermalProfileSeedConfig {
