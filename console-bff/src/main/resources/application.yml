@@ -30,6 +30,7 @@ cco:
       notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8094}
       audit-url: ${AUDIT_SERVICE_URL:http://localhost:8095}
       agent-url: ${AGENT_SERVICE_URL:http://localhost:8096}
+      knowledge-url: ${KNOWLEDGE_SERVICE_URL:http://localhost:8097}
 
 management:
   endpoints:

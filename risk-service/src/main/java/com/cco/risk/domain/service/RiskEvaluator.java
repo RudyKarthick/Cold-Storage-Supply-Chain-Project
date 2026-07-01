@@ -12,6 +12,8 @@ import java.util.Optional;
 
 public class RiskEvaluator {
 
+    private final RiskExplanationBuilder explanationBuilder = new RiskExplanationBuilder();
+
     public Optional<RiskTransition> evaluate(RiskState currentState,
                                              RulPrediction prediction,
                                              BreachCounters counters,
@@ -50,6 +52,15 @@ public class RiskEvaluator {
             return Optional.empty();
         }
 
+        var explanation = explanationBuilder.build(
+                currentState,
+                target,
+                reason,
+                prediction,
+                counters,
+                thresholds,
+                warningThreshold
+        );
         counters.resetAfterTransition();
         return Optional.of(RiskTransition.of(
                 currentState.containerId(),
@@ -57,7 +68,8 @@ public class RiskEvaluator {
                 target,
                 reason,
                 prediction.predictedAt(),
-                prediction.predictionId()
+                prediction.predictionId(),
+                explanation
         ));
     }
 

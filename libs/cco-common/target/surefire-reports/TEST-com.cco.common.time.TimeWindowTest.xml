@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.cco.common.time.TimeWindowTest" time="0.013" tests="4" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.cco.common.time.TimeWindowTest" time="0.014" tests="4" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -12,8 +12,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk/21.0.2/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire/surefirebooter-20260616004113886_3.jar /Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire 2026-06-16T00-41-13_772-jvmRun1 surefire-20260616004113886_1tmp surefire_0-20260616004113886_2tmp"/>
-    <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="sun.java.command" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire/surefirebooter-20260701143242284_3.jar /Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire 2026-07-01T14-32-42_160-jvmRun1 surefire-20260701143242284_1tmp surefire_0-20260701143242284_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/test-classes:/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/classes:/Users/rudykarthick/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.4/jackson-databind-2.19.4.jar:/Users/rudykarthick/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.4/jackson-annotations-2.19.4.jar:/Users/rudykarthick/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.4/jackson-core-2.19.4.jar:/Users/rudykarthick/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.19.4/jackson-datatype-jsr310-2.19.4.jar:/Users/rudykarthick/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/Users/rudykarthick/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/Users/rudykarthick/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/rudykarthick/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/Users/rudykarthick/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/rudykarthick/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/Users/rudykarthick/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/Users/rudykarthick/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/Users/rudykarthick/.m2/repository/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.jar:/Users/rudykarthick/.m2/repository/net/bytebuddy/byte-buddy/1.17.7/byte-buddy-1.17.7.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -26,12 +25,11 @@
     <property name="basedir" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common"/>
     <property name="java.vm.compressedOopsMode" value="Zero based"/>
     <property name="line.separator" value="&#10;"/>
-    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire/surefirebooter-20260616004113886_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/rudykarthick/Downloads/Cold Storage Supply Chain Project/libs/cco-common/target/surefire/surefirebooter-20260701143242284_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.runtime.version" value="21.0.2"/>
     <property name="user.name" value="rudykarthick"/>
     <property name="stdout.encoding" value="UTF-8"/>
@@ -55,11 +53,10 @@
     <property name="java.vendor" value="Homebrew"/>
     <property name="java.vm.version" value="21.0.2"/>
     <property name="sun.io.unicode.encoding" value="UnicodeBig"/>
-    <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
   <testcase name="containsUsesInclusiveFromExclusiveToEdges" classname="com.cco.common.time.TimeWindowTest" time="0.002"/>
   <testcase name="adjacentWindowsDoNotOverlapAndDurationRequiresClosedBounds" classname="com.cco.common.time.TimeWindowTest" time="0.002"/>
-  <testcase name="rejectsInvertedOrZeroLengthWindows" classname="com.cco.common.time.TimeWindowTest" time="0.001"/>
+  <testcase name="rejectsInvertedOrZeroLengthWindows" classname="com.cco.common.time.TimeWindowTest" time="0.002"/>
   <testcase name="openEndedWindowsContainAndOverlapCorrectly" classname="com.cco.common.time.TimeWindowTest" time="0.001"/>
 </testsuite>

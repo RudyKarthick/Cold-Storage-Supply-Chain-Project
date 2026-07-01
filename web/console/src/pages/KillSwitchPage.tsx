@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchAgentStatus, setKillSwitch } from '../api/client';
+import { fetchAgentStatus, mockApiEnabled, setKillSwitch } from '../api/client';
+import { useState } from 'react';
 
 const pollIntervalMs = Number(import.meta.env.VITE_AGENT_POLL_INTERVAL_MS ?? 5000);
 
 export function KillSwitchPage({ token }: { token: string }) {
   const queryClient = useQueryClient();
+  const [mockActionMessage, setMockActionMessage] = useState<string | null>(null);
   const statusQuery = useQuery({
     queryKey: ['agent', 'status'],
     queryFn: () => fetchAgentStatus(token),
@@ -13,7 +15,12 @@ export function KillSwitchPage({ token }: { token: string }) {
 
   const mutation = useMutation({
     mutationFn: (enabled: boolean) => setKillSwitch({ enabled }, token),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['agent', 'status'] })
+    onSuccess: (_result, enabled) => {
+      if (mockApiEnabled) {
+        setMockActionMessage(enabled ? 'Mock kill switch enabled.' : 'Mock kill switch disabled.');
+      }
+      queryClient.invalidateQueries({ queryKey: ['agent', 'status'] });
+    }
   });
 
   const enabled = statusQuery.data?.killSwitchEnabled ?? false;
@@ -39,6 +46,7 @@ export function KillSwitchPage({ token }: { token: string }) {
 
       {statusQuery.isLoading ? <div className="state-panel">Loading agent status...</div> : null}
       {statusQuery.isError ? <div className="state-panel error">Could not load /api/bff/agent/status.</div> : null}
+      {mockActionMessage ? <div className="state-panel success">{mockActionMessage}</div> : null}
 
       {!statusQuery.isLoading && !statusQuery.isError ? (
         <section className={`kill-switch-panel ${enabled ? 'halted' : 'active'}`}>

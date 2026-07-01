@@ -64,3 +64,4 @@ class RulPrediction:
     feature_snapshot: Mapping[str, object]
     low_confidence_reason: str | None = None
     flags: tuple[str, ...] = field(default_factory=tuple)
+    explanation: Mapping[str, object] | None = None

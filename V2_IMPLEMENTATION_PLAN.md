@@ -29,46 +29,74 @@ Not run in this audit:
 
 Current repository status:
 
-- Partially implemented scaffold.
-- `rul-service/training/train.py` logs a placeholder MLflow run and explicitly says to replace it with commodity-specific model training and ONNX export.
+- First safe training scaffold implemented.
+- `rul-service/training/data_contract.md` defines the expected training row schema for feature windows plus remaining-useful-life labels.
+- `rul-service/training/fixtures/synthetic_rul_training.csv` provides a tiny synthetic fixture dataset.
+- `rul-service/training/train.py` validates required columns, trains a simple local linear baseline per commodity, writes JSON artifacts and metrics, and avoids Docker/MLflow for this first slice.
+- Trained scaffold artifacts include model version, commodity, training timestamp, data contract
+  version, training metrics, and artifact version.
+- `rul-service/training/promote_model.py` maintains local champion/challenger metadata in a JSON
+  registry, validates artifact compatibility, promotes challengers, and rolls back to the previous
+  champion. It does not deploy or change runtime selection.
 - `rul-service/src/rul_service/domain/rul_calculator.py` supports model-backed inference through `ModelPort`, deterministic fallback for unknown commodities, cold-start fallback, uncertainty bands, and irreversibility enforcement.
+- `rul-service/src/rul_service/inference/baseline_artifact_loader.py` can load local JSON baseline
+  artifacts behind the disabled-by-default `RUL_ENABLE_MODEL_LOADING` flag.
+- `GET /model/health` reports read-only model-loading status, sanitized artifact-path presence,
+  loaded commodities, failed commodity loads, deterministic fallback status, artifact/model versions,
+  and optional registry metadata summary.
 - `rul-service/tests` cover deterministic prediction, OOD fallback, cold-start behavior, endpoint behavior, and irreversibility.
+- `rul-service/tests/unit/test_training_pipeline.py` covers dataset validation, missing required columns, baseline training smoke, and artifact output.
+- `rul-service/tests/unit/test_baseline_artifact_loader.py` covers successful model load, missing
+  artifact, corrupted artifact, disabled feature flag, and fallback path.
+- `rul-service/tests/integration/test_model_health_endpoint.py` covers disabled loading, enabled
+  loading with a valid artifact, missing artifact path, and invalid artifact fallback.
 
 Missing components:
 
-- Real training data contract and dataset builder from feature vectors plus observed shelf-life outcomes.
+- Real dataset builder from feature vectors plus observed shelf-life outcomes.
 - Per-commodity train/validation/test split.
 - Model selection, calibration, and reproducible metrics.
 - ONNX or equivalent artifact export.
 - Model card or training report.
-- Automated promotion gate.
+- Automated promotion gate with metric comparison; current promotion utility is manual metadata only.
 - Drift and retraining criteria.
+- MLflow registration and champion/challenger promotion.
+- Runtime loading of promoted MLflow/ONNX artifacts. Local JSON baseline loading exists only behind
+  an explicit feature flag and remains disabled by default.
 
 Proposed implementation steps:
 
-1. Define a `training/data_contract.md` for feature-vector inputs, labels, commodity class, censoring rules, and timestamp windows.
-2. Add a deterministic dataset builder that can read feature snapshots/replay files and produce training rows.
-3. Replace placeholder `train.py` with commodity-specific training, validation metrics, and artifact export.
-4. Add uncertainty calibration metrics, not only point-estimate error.
+1. Add a deterministic dataset builder that can read feature snapshots/replay files and produce contract-compliant training rows.
+2. Add train/validation/test split support and holdout metrics.
+3. Add uncertainty calibration metrics, not only point-estimate error.
+4. Export ONNX or equivalent artifacts only after the baseline contract stabilizes.
 5. Produce a model card per promoted commodity model.
-6. Keep deterministic fallback as a safety path when artifacts are unavailable.
+6. Register candidates in MLflow and add metric-gated champion/challenger promotion.
+7. Keep deterministic fallback as a safety path when artifacts are unavailable or disabled.
 
 Services/files likely affected:
 
 - `rul-service/training/train.py`
+- `rul-service/training/promote_model.py`
+- `rul-service/training/data_contract.md`
+- `rul-service/training/fixtures/synthetic_rul_training.csv`
 - `rul-service/training/README.md`
 - `rul-service/src/rul_service/domain/models.py`
 - `rul-service/src/rul_service/domain/rul_calculator.py`
 - `rul-service/src/rul_service/inference/onnx_adapter.py`
+- `rul-service/src/rul_service/inference/baseline_artifact_loader.py`
 - `rul-service/pyproject.toml`
 - Future training data under `rul-service/training/data/` or `deploy/replay/`
 
 Tests required:
 
-- Unit tests for dataset validation and label construction.
+- Additional unit tests for dataset-builder label construction once real extraction exists.
 - Training smoke test using a tiny fixture dataset.
 - Artifact export/load test using the existing `OnnxModelAdapter` boundary.
+- Additional artifact-loader tests as artifact metadata evolves.
 - Regression tests for fallback behavior when training artifacts are missing.
+- Promotion policy tests once metric gates replace manual promotion.
+- Additional model-health tests if registry metadata starts influencing runtime selection.
 - Calibration tests for uncertainty band coverage on fixture data.
 
 Documentation updates required:
@@ -82,26 +110,42 @@ Documentation updates required:
 
 Current repository status:
 
-- Partially implemented adapter.
+- First offline registry logging scaffold implemented; runtime inference is still unchanged.
 - `rul-service/src/rul_service/inference/model_registry.py` can resolve `models:/{commodity}-rul/{stage}` through MLflow and download artifacts.
 - `deploy/bootstrap/mlflow-seed.sh` exists, and Docker Compose includes local MLflow infrastructure from the MVP stack.
+- `rul-service/training/train.py` can optionally log local scaffold parameters, per-commodity metrics,
+  model JSON artifacts, aggregate metrics, and data contract version to MLflow when `--mlflow` is
+  passed.
+- The documented scaffold naming convention is `cold-chain-rul-<commodity>`, for example
+  `cold-chain-rul-salmon`.
+- Runtime local JSON artifact loading is available behind `RUL_ENABLE_MODEL_LOADING=false` by
+  default. It is not MLflow registry serving and falls back gracefully when artifacts are missing or
+  invalid.
+- `rul-service/training/promote_model.py` provides local JSON registry metadata for current
+  champion, available challengers, and promotion history. Promotion metadata is not consumed by
+  runtime inference.
+- `GET /model/health` provides the non-sensitive runtime status surface for local artifact loading
+  and optional registry metadata summary.
 - No proof exists that a real registered champion model is available or used in a full smoke path.
 
 Missing components:
 
-- Registered model naming convention and stage/alias policy.
-- Automated model registration from training output.
-- Champion/challenger comparison and rollback path.
-- Runtime health/readiness surface that reports the active model URI/version by commodity.
+- Stage/alias policy for promoted MLflow models.
+- Automated registered-model creation and version registration from training output.
+- Metric-gated champion/challenger comparison and rollback path beyond the current manual local
+  metadata utility.
+- Registry-driven runtime selection remains future work; current runtime only uses the configured
+  artifact directory and status endpoint.
 - Tests with a fake/local MLflow store.
+- Docker or local tracking-store proof that logged MLflow artifacts can be promoted and downloaded.
 
 Proposed implementation steps:
 
-1. Standardize model names, stages, aliases, and artifact layout.
-2. Extend training to register candidate models and attach metrics/artifacts.
-3. Add a promotion script that compares challenger metrics against the current champion.
+1. Add explicit MLflow stage/alias policy for `cold-chain-rul-<commodity>` model names.
+2. Extend training to register candidate model versions after local artifact validation.
+3. Extend promotion to compare challenger metrics against the current champion before changing metadata.
 4. Add RUL service startup or lazy-load behavior for commodity-specific champions.
-5. Add `/health/model` or similar non-sensitive endpoint showing configured model availability.
+5. Extend `/model/health` if MLflow registry artifacts become part of runtime selection.
 6. Document fallback behavior when registry lookup fails.
 
 Services/files likely affected:
@@ -110,12 +154,13 @@ Services/files likely affected:
 - `rul-service/src/rul_service/main.py`
 - `rul-service/src/rul_service/config.py`
 - `rul-service/training/train.py`
+- `rul-service/training/README.md`
 - `deploy/bootstrap/mlflow-seed.sh`
 - `deploy/docker-compose.yml`
 
 Tests required:
 
-- Unit tests using monkeypatched MLflow calls.
+- Additional unit tests using monkeypatched MLflow calls as registration behavior expands.
 - Integration test against a temporary local MLflow tracking directory.
 - RUL service startup test with and without registry availability.
 - Docker-backed smoke test proving a registered model can serve predictions.
@@ -131,42 +176,52 @@ Documentation updates required:
 
 Current repository status:
 
-- Partially implemented auditability, not full explainability.
+- First deterministic explanation foundation implemented; full model attribution is still future work.
 - RUL responses include a replayable feature snapshot, uncertainty bounds, confidence, flags, and model version.
+- RUL predictions now include deterministic explanation metadata with a summary, triggered thresholds,
+  contributing measurements, confidence source, fallback source, and rule IDs.
 - Risk decisions are rule-based in `risk-service/src/main/java/com/cco/risk/domain/service/RiskEvaluator.java`, using RUL thresholds, uncertainty widening, breach counters, and recovery counters.
+- Risk transitions now include deterministic explanation metadata for threshold crossings, uncertainty
+  widening, hysteresis breach counters, and recovery counters.
 - Agent decisions include guardrail outcomes, source, confidence, reason, and persisted decision ledger details.
+- The Decision Center includes a simple expandable explanation/detail panel backed by existing ledger
+  fields. It does not yet join decision rows to full upstream RUL/risk/audit lineage.
 
 Missing components:
 
-- Feature attribution for trained RUL predictions.
-- Explicit risk explanation payload that states which threshold/counter caused a transition.
-- Operator-facing explanation UI for RUL/risk decisions.
-- Stable event schema fields for explanations in shared event DTOs.
-- Tests that explanations remain consistent with decision logic.
+- Feature attribution for trained RUL predictions after a real model exists.
+- Stable cross-service event-contract proposal for explanation payloads in shared `libs/cco-events` DTOs.
+- Persisted risk explanation history in the risk transition table if operators need historical API access.
+- Operator-facing RUL/risk lineage view that links decisions to upstream predictions, risk transitions,
+  telemetry, replay runs, and audit records.
+- Console rendering beyond the current expandable JSON/detail view.
 
 Proposed implementation steps:
 
-1. Add an `explanations` field to RUL response/event models with top contributing features and fallback explanations.
-2. Add risk-transition explanation objects for threshold, band width, counter state, and recovery path.
-3. Persist explanation snapshots with audit lineage and BFF detail views.
-4. Display concise explanation panels in container detail and decision-center views.
-5. Keep explanations deterministic for fallback/rule paths; do not invent model attributions before a real model exists.
+1. Preserve the deterministic RUL/risk explanation builders as the baseline for future model-backed explanations.
+2. Add a shared event-contract proposal before relying on explanation fields across service boundaries.
+3. Persist risk explanation snapshots with audit lineage and BFF detail views when an operator workflow needs historical explanation retrieval.
+4. Display concise upstream RUL/risk explanation panels in container detail and decision-center views.
+5. Add learned model attribution only after the real RUL training pipeline and registry are complete.
 
 Services/files likely affected:
 
 - `rul-service/src/rul_service/api/schemas.py`
 - `rul-service/src/rul_service/domain/models.py`
+- `rul-service/src/rul_service/domain/explanations.py`
 - `libs/cco-events/src/main/java/com/cco/events/rul/RulPrediction.java`
+- `risk-service/src/main/java/com/cco/risk/domain/model/DecisionExplanation.java`
 - `risk-service/src/main/java/com/cco/risk/domain/model/RiskTransition.java`
 - `risk-service/src/main/java/com/cco/risk/domain/service/RiskEvaluator.java`
+- `risk-service/src/main/java/com/cco/risk/domain/service/RiskExplanationBuilder.java`
 - `audit-service`
 - `console-bff`
 - `web/console`
 
 Tests required:
 
-- RUL explanation serialization tests.
-- Risk explanation unit tests for critical, warning, uncertainty, and recovery paths.
+- Additional RUL explanation serialization tests for API and Kafka payload compatibility.
+- Additional risk explanation unit tests for critical, warning, uncertainty, and recovery paths as rule details evolve.
 - Event compatibility tests.
 - BFF projection tests.
 - Console rendering tests once console test tooling exists.
@@ -217,7 +272,7 @@ Tests required:
 
 - Additional agent API/controller tests around invalid filters and date bounds.
 - Additional BFF tests for date/source/status query forwarding if needed.
-- Console component tests when test framework is added.
+- Additional console component tests for filters, pagination, and approval lifecycle states.
 - Docker smoke assertion that a decision appears in the decision center after risk transition.
 
 Documentation updates required:
@@ -237,6 +292,13 @@ Current repository status:
 - `deploy/replay/README.md` defines the proposed scenario format, metadata, MQTT entrypoint, replay ID strategy, first scenario, tests, and affected files.
 - `deploy/replay/scenarios/temp-excursion-basic.json` provides the first file-driven scenario.
 - `deploy/replay/replay_runner.py` validates the scenario and publishes core telemetry through MQTT, with a dry-run mode for non-Docker verification.
+- `deploy/replay/replay_runner.py` now also accepts simulator-generated telemetry JSON arrays, wraps them in memory as replay scenarios, and dry-runs them through the same MQTT payload rendering path.
+- `deploy/replay/scenarios/simulator-normal-journey.json` is a small fixture generated from `deploy/simulator/simulator.py`.
+- `deploy/replay/regression/` contains no-Docker golden simulator fixtures for normal journey,
+  temperature excursion, and telemetry loss.
+- `deploy/replay/tests/test_replay_regression.py` verifies deterministic simulator output, replay
+  acceptance, dry-run MQTT payload counts, duplicate sequence-number representation, and
+  out-of-order timestamp representation.
 - Replay service, scenario catalog beyond the first fixture, replay UI, persisted run results, Docker-backed replay smoke proof, and audit comparison are not implemented.
 
 Missing components:
@@ -247,14 +309,15 @@ Missing components:
 - Replay metadata and run IDs propagated through events; schema change is deferred pending a separate proposal.
 - UI for selecting and inspecting replay runs.
 - Audit comparison between original and replayed decisions.
+- Explicit carrier metadata in simulator raw JSON; replay currently uses the simulator default carrier ID when wrapping simulator arrays.
 
 Proposed implementation steps:
 
 1. Store replay run metadata and output under a run directory keyed by `replayRunId`.
 2. Add Compose-aware runner mode or wrapper that can publish through the local Docker MQTT broker consistently.
-3. Add Docker-backed verification for `temp-excursion-basic`.
+3. Add Docker-backed verification for `temp-excursion-basic` and simulator-generated normal transit.
 4. Add replay run identifiers to event metadata only after a separate event-schema proposal is accepted.
-5. Add fixture scenarios later: normal transit, telemetry loss, OOD commodity, and human approval.
+5. Add fixture scenarios later: telemetry loss, OOD commodity, and human approval.
 6. Add an audit query or BFF view to compare replay output to expected transitions after replay identity is traceable.
 
 Services/files likely affected:
@@ -272,7 +335,8 @@ Services/files likely affected:
 Tests required:
 
 - Additional replay parser unit tests as the schema evolves.
-- Additional replay runner dry-run tests for future scenario variants.
+- Additional replay runner dry-run tests for future scenario variants and simulator-generated fixtures.
+- Additional replay regression golden fixtures as simulator scenarios expand.
 - MQTT topic-template rendering tests for future templates.
 - Scenario metadata validation tests for run-output files.
 - Docker-backed replay smoke test.
@@ -290,30 +354,48 @@ Documentation updates required:
 
 Current repository status:
 
-- Mostly missing as an operator feature.
+- First read-only analytics foundation implemented.
 - Services expose Micrometer/Prometheus dependencies and common observability configuration.
 - `deploy/observability/prometheus.yml` exists.
-- React console focuses on fleet map, alerts, approvals, and kill switch; there is no analytics dashboard page.
+- `console-bff` exposes `GET /api/bff/analytics/summary`, aggregating existing agent decision ledger
+  data into total decisions, decisions by outcome, decisions by source, and human approval required
+  count.
+- The analytics summary includes best-effort RUL `/model/health` when available and returns `null`
+  when unavailable.
+- The analytics summary includes a best-effort `ontologyEnrichment` section using read-only
+  ontology/business-rule lookups when decision records already contain explicit `customerId`,
+  `slaPolicyId`, `laneId`/`transportLaneId`, `facilityId`, or `warehouseId` linkage fields.
+- If those linkage fields are missing, ontology enrichment returns empty maps with
+  `REQUIRES_DECISION_TO_ONTOLOGY_LINKAGE` rather than inventing analytics.
+- `web/console` includes a read-only Analytics page backed by the BFF summary endpoint.
+- The console Analytics page displays ontology enrichment cards labeled as available data, not
+  available yet, or requiring future decision-to-ontology linkage.
 
 Missing components:
 
-- Aggregated analytics API for risk counts, incident trends, SLA/latency, quarantine counts, RUL distribution, and agent outcomes.
+- Complete historical analytics for risk counts, incident trends, SLA/latency, quarantine counts,
+  RUL distribution, and replay comparisons.
 - Time-windowed read model or query layer.
-- Console dashboard page with trend cards/charts.
 - Grafana dashboards or equivalent ops dashboards.
+- Full pagination/window handling for decision breakdowns beyond the first fetched decision page.
+- Durable decision-to-ontology linkage in the agent decision ledger or a separate analytics read
+  model for customer, SLA, lane, facility, and warehouse dimensions.
 
 Proposed implementation steps:
 
-1. Decide whether analytics belongs in `console-bff` read models, a new analytics service, or Prometheus/Grafana only.
-2. Start with BFF-backed operational KPIs for the existing console.
-3. Add read model queries from risk, alerts, agent decisions, telemetry quarantine, and audit.
-4. Add charts for current fleet risk distribution, top problematic lanes/commodities, and agent action outcomes.
-5. Add Prometheus/Grafana dashboards for service health separately from business analytics.
+1. Add time-windowed read model queries from risk, alerts, agent decisions, telemetry quarantine, and audit.
+2. Add charts for current fleet risk distribution, top problematic lanes/commodities, and agent action outcomes.
+3. Add replay comparison metrics once replay lineage is persisted.
+4. Add explicit decision-to-ontology linkage fields once upstream workflows record customer, SLA,
+   lane, facility, or warehouse context.
+5. Decide whether V2 needs a dedicated analytics service or whether BFF read models are enough.
+6. Add Prometheus/Grafana dashboards for service health separately from business analytics.
 
 Services/files likely affected:
 
 - `console-bff`
 - `web/console`
+- `agent-service` if additional decision filters/count endpoints are needed later
 - `risk-service`
 - `notification-service`
 - `agent-service`
@@ -323,6 +405,9 @@ Services/files likely affected:
 Tests required:
 
 - BFF aggregation unit tests.
+- BFF enrichment tests for available ontology metadata, unavailable ontology service, missing
+  linkage fields, and existing analytics behavior.
+- BFF controller tests for `GET /api/bff/analytics/summary`.
 - Repository/query tests for time-windowed metrics.
 - Console TypeScript/build check.
 - Console chart rendering tests once test tooling exists.
@@ -339,24 +424,31 @@ Documentation updates required:
 
 Current repository status:
 
-- Partially represented by smoke/bootstrap scripts, but not a full simulator.
+- First minimal simulator slice implemented under `deploy/simulator/`.
+- `deploy/simulator/simulator.py` generates deterministic telemetry with `--seed`, `--scenario`, `--output-json`, `--publish-mqtt`, and `--dry-run`.
+- Scenario notes exist for normal journey, temperature excursion, door-open event, telemetry loss, duplicate MQTT messages, and out-of-order messages.
+- Non-Docker unit tests cover deterministic generation, duplicate events, telemetry-loss gaps, out-of-order timestamps, validation, and JSON output.
+- Simulator-generated JSON can now be used as input to `deploy/replay/replay_runner.py` for dry-run replay validation.
+- No-Docker replay regression fixtures pin selected simulator outputs for normal journey,
+  temperature excursion, and telemetry loss.
 - `deploy/smoke/smoke-test.sh` and seed data generate a narrow synthetic path.
 - Telemetry ingestion tests include static fixtures for valid readings, impossible values, and out-of-order bursts.
 
 Missing components:
 
 - Configurable multi-container simulator.
-- Scenario definitions for lanes, carriers, devices, commodities, door events, battery, humidity, missing packets, duplicated messages, clock skew, and telemetry loss.
+- Richer lane/carrier/device/commodity configuration beyond one generated container stream.
 - Realistic coordinate progression for map/BFF.
-- Replayable seeds and deterministic output.
+- Direct replay scenario file export with explicit metadata beyond the in-memory replay wrapper.
 - Load generation for baseline throughput.
+- Docker-backed simulator smoke proof through the full local stack.
 
 Proposed implementation steps:
 
-1. Create a simulator package or script under `deploy/simulator/` with deterministic scenario configs.
-2. Publish through MQTT topics to exercise the same bridge as real devices.
-3. Add scenario fixtures for normal, excursion, missing data, duplicated MQTT IDs, and sequence gaps.
-4. Include coordinates and lane metadata for the console map.
+1. Add richer lane, carrier, commodity, and device profiles without changing telemetry schema.
+2. Add explicit replay scenario export when metadata beyond core telemetry is needed.
+3. Add Docker-backed simulator smoke proof through MQTT and the existing pipeline.
+4. Include more realistic coordinate progression for the console map.
 5. Add a load profile that can be used for local performance baselines without claiming production scale.
 
 Services/files likely affected:
@@ -371,8 +463,8 @@ Services/files likely affected:
 
 Tests required:
 
-- Simulator config validation tests.
-- Golden-output tests for deterministic scenarios.
+- Additional simulator config validation tests as profiles expand.
+- Additional golden-output tests for deterministic scenarios once output is intentionally stabilized.
 - MQTT bridge duplicate/reconnect regression tests.
 - Ingestion validation tests for generated edge cases.
 - Docker-backed end-to-end simulator smoke test.
@@ -391,7 +483,18 @@ Current repository status:
 - Partially implemented.
 - `knowledge-service` has ingestion, deterministic chunking, pgvector-backed retrieval, keyword fallback, hybrid ranking, Ollama adapters, and a grounded copilot endpoint.
 - `agent-service` retrieves grounding context from `knowledge-service` and wraps untrusted text through prompt-injection boundaries.
+- `console-bff` exposes a read-only `POST /api/bff/copilot/ask` proxy to the existing knowledge-service `POST /ask` endpoint.
+- `console-bff` accepts optional copilot context identifiers (`containerId`, `customerId`, `laneId` or
+  `transportLaneId`, `facilityId`, `warehouseId`, `slaPolicyId`) and performs best-effort read-only
+  ontology/business-rule lookups before calling knowledge-service.
+- The current `knowledge-service` `/ask` request contract supports only `query` and `topK`, so the
+  BFF does not forward structured context yet. It returns `contextEnrichment` status metadata instead.
+- `web/console` includes a read-only Copilot page that submits operator questions and optional context
+  IDs, then displays upstream answers, cited chunks/sources, context status, insufficient-context
+  responses, and service errors.
 - Tests cover chunking, retrieval fallback, hybrid ranking, copilot trust boundary, and Docker-backed pgvector integration when Docker is available.
+- BFF tests cover copilot request/response pass-through, optional ontology context lookup, ontology
+  unavailable behavior, and no answer substitution.
 
 Missing components:
 
@@ -399,7 +502,9 @@ Missing components:
 - Retrieval quality evaluation set.
 - Source freshness/versioning and admin re-index flow.
 - Better copilot answer validation, refusal behavior, and citation checks.
-- Operator-facing copilot UI in the console.
+- Explicit knowledge-service context contract if V2 wants ontology/business-rule metadata to influence
+  copilot answers.
+- Richer operator workflow integration beyond the first read-only Copilot page.
 - Production resilience around Ollama or selected model provider.
 
 Proposed implementation steps:
@@ -408,8 +513,10 @@ Proposed implementation steps:
 2. Build an offline retrieval evaluation fixture with expected relevant chunks.
 3. Add re-ingest/re-index workflows with idempotency and source versioning.
 4. Add copilot response checks for citations, insufficient context, and unsafe instructions.
-5. Add a console copilot page or side panel only after API behavior is verified.
-6. Add timeout/circuit-breaker policy around LLM and embedding calls.
+5. Add a structured context field to knowledge-service only after defining a safe prompt contract and
+   tests for source boundaries.
+6. Expand the console copilot from the first read-only page into contextual side-panel workflows once API behavior is verified.
+7. Add timeout/circuit-breaker policy around LLM and embedding calls.
 
 Services/files likely affected:
 
@@ -425,7 +532,7 @@ Tests required:
 - Retrieval evaluation tests using fixed corpus/questions.
 - Prompt-injection and citation enforcement tests.
 - Re-index/idempotency tests.
-- BFF/console tests for copilot UI if added.
+- Additional BFF/console tests for contextual copilot workflows.
 - Docker-backed pgvector tests.
 
 Documentation updates required:
@@ -441,30 +548,39 @@ Current repository status:
 
 - Partially implemented.
 - `ontology-service` supports containers, batches, carriers, sensors, temporal relations, config-driven thermal profiles, as-of graph lookup, carrier reassignment, container reuse, and tightest mixed-load tolerance.
+- First V2 metadata foundation is implemented with configuration-backed facilities, warehouses, transport lanes, customers, customer priority, and SLA policies.
+- `ontology-service` exposes read-only `/business-rules/...` lookup APIs for facility metadata, warehouse metadata, lane metadata, customer priority, customer SLA lookup, and SLA policy metadata.
+- Unit tests cover metadata config loading, lookup behavior, invalid cross-reference configuration, and missing entity handling.
 - `feature-service` has an ontology tolerance adapter boundary, but tests use `FakeToleranceLookup`.
 - Some comments still identify future expansion points such as richer validation and canonical ontology joins.
 
 Missing components:
 
 - Expanded commodity taxonomy and temperature/humidity rules.
-- Lane/corridor, facility, dock, carrier SLA, and customer priority entities.
+- Persistent/effective-dated storage for lane/corridor, facility, warehouse, customer priority, and SLA policy metadata.
 - Business-rule APIs for action eligibility and escalation policy.
+- Runtime consumption of customer/SLA/lane rules by feature, risk, or agent services.
 - Production-quality ontology join coverage in feature service.
 - Rule versioning and effective-date behavior beyond current thermal profiles.
 
 Proposed implementation steps:
 
-1. Extend ontology schema with lane/facility/customer priority only after confirming V2 workflows need them.
+1. Keep the config-backed metadata foundation read-only until V2 workflows prove the required joins.
 2. Expand `thermal-profiles.yml` with V2 commodities and humidity targets.
 3. Move humidity target from fixed feature-service logic into ontology-derived profiles.
 4. Add business-rule service methods for action eligibility and escalation policy.
 5. Wire feature-service integration tests against real ontology-service/Testcontainers.
-6. Keep rule changes versioned and auditable.
+6. Promote metadata to persistent/effective-dated storage only when runtime consumers require versioned rules.
+7. Keep rule changes versioned and auditable.
 
 Services/files likely affected:
 
 - `ontology-service`
 - `ontology-service/src/main/resources/thermal-profiles.yml`
+- `ontology-service/src/main/resources/facilities.yml`
+- `ontology-service/src/main/resources/lanes.yml`
+- `ontology-service/src/main/resources/customers.yml`
+- `ontology-service/src/main/resources/sla-policies.yml`
 - `feature-service/src/main/java/com/cco/feature/integration/ontology/OntologyToleranceAdapter.java`
 - `feature-service/src/main/java/com/cco/feature/domain/service/FeatureComputation.java`
 - `risk-service`
@@ -492,29 +608,85 @@ Documentation updates required:
 Current repository status:
 
 - Partially implemented.
-- `mvn test`, RUL pytest, and frontend build pass locally.
+- `scripts/test-fast.sh` provides a repeatable no-Docker fast lane from the repository root.
+- The fast lane runs `mvn test`, console-bff contract tests through Maven, RUL pytest, replay
+  unit/regression tests, simulator unit tests, console Vitest component tests, and the console
+  TypeScript/Vite build.
+- `scripts/smoke-v2-local.sh` provides a release-style no-Docker V2 local smoke workflow. It runs
+  the fast lane, dry-runs the basic replay scenario, dry-runs the temperature-excursion simulator,
+  and dry-runs replay of the simulator normal-journey fixture without publishing MQTT messages.
+- `docs/V2_SMOKE_TEST_REPORT.md` provides a template for recording no-Docker smoke results while
+  keeping Docker/Testcontainers verification status separate.
+- `scripts/benchmark-v2-local.sh` provides a lightweight no-Docker benchmark workflow for local
+  developer timings. It measures the fast lane, local smoke workflow, replay dry-run, simulator
+  dry-run, simulator JSON generation, and console production build.
+- `docs/V2_PERFORMANCE_REPORT.md` is generated by the benchmark script and explicitly labels the
+  results as local no-Docker evidence, not production throughput or Docker/Testcontainers
+  performance.
+- `docs/V2_RELEASE_CHECKLIST.md` provides the final V2 release validation checklist covering
+  branch/commit evidence, no-Docker validation, localhost mock checks, replay/simulator validation,
+  RUL/model boundaries, analytics/copilot checks, contract tests, benchmark evidence, documentation
+  review, known limitations, Docker status, and final release decision.
+- `docs/V2_DOCKER_VERIFICATION_PLAN.md` documents the separate Docker/Testcontainers verification
+  path with prerequisites, disk-space warning, build/up/verify/smoke/log/cleanup commands,
+  troubleshooting, and an explicit `NOT YET RUN` status until executed.
 - Many service-level unit tests exist.
+- `console-bff/src/test/resources/contracts/` contains first lightweight shape contracts for
+  `GET /api/bff/agent/decisions`, `GET /api/bff/analytics/summary`, and
+  `POST /api/bff/copilot/ask`.
 - Docker/Testcontainers integration tests exist but are not part of the fast non-Docker proof in this audit.
-- Frontend has TypeScript/build validation, but no dedicated component or e2e test suite was observed.
+- Frontend has a first Vitest + React Testing Library component-test foundation for Analytics,
+  Copilot, and Agent Decision Center pages. These tests mock API calls and do not require backend
+  services.
+- The console supports dev-only mock auth via `VITE_AUTH_MODE=mock` for no-Docker browser testing
+  when Keycloak is not running. Normal Keycloak/OIDC remains the default.
+- The console supports dev-only mock API data via `VITE_API_MODE=mock` for no-Docker browser
+  testing when BFF services are not running. Real `/api/bff/...` calls remain the default.
+- In mock API mode only, alert acknowledge/snooze, pending approval approve/reject, and kill-switch
+  actions update local browser mock state so operators can validate UI interaction flows without
+  backend services. This does not validate real backend write paths.
+- The console supports dev-only live mock simulation via `VITE_MOCK_LIVE=true` when
+  `VITE_API_MODE=mock` is also enabled. It periodically advances local frontend mock data, moves GPS
+  points, changes temperature/humidity values, escalates one container from safe to warning to
+  critical, creates/updates a local mock alert, appends a local mock agent decision, updates mock
+  analytics counts, and shows a `Live Mock Simulation` badge. If the mock kill switch is enabled,
+  the live critical transition records a blocked/halted mock decision instead of a proposed local
+  action. Approving a pending mock warning approval records an `APPROVED_EXECUTED` local mock
+  decision, starts corrective-action recovery, transitions the container from critical to warning to
+  safe over future ticks, and resolves the associated local mock alert. This is local mock simulation
+  only, not real backend streaming, persistence, or action execution.
+- `docs/V2_LOCAL_DYNAMIC_MOCK_AUDIT.md` records which dynamic-localhost behaviors are feasible in
+  frontend mock mode, which are only lightweight local simulation, and which still require Docker or
+  must not be faked.
 - Schema-registry compatibility is explicitly not comprehensive.
 
 Missing components:
 
 - Reliable Docker-backed `mvn verify` evidence on V2 branch.
 - Full Compose smoke evidence.
-- Test report automation separating non-Docker and Docker-required checks.
-- Frontend component/e2e tests.
-- Contract tests for event schemas and BFF APIs.
-- Performance and replay regression baselines.
+- Completed `docs/V2_RELEASE_CHECKLIST.md` with current branch/commit-specific results.
+- Automated population of smoke-test report results.
+- Test report automation for Docker-required checks and published counts.
+- Longitudinal benchmark history or CI trend capture for no-Docker workflow timings.
+- Browser e2e automation for live mock simulation flows beyond deterministic component/unit tests.
+- Broader frontend coverage and e2e tests.
+- Broader contract tests for event schemas and non-console BFF APIs.
+- Performance baselines and broader replay regression baselines.
 
 Proposed implementation steps:
 
-1. Add a documented `make test-fast` or script equivalent for non-Docker checks.
-2. Add a documented `make test-docker` or CI job for `mvn verify` plus smoke tests.
-3. Add schema/event compatibility tests for `libs/cco-events` and Kafka payloads.
-4. Add Playwright or Vitest coverage for core console workflows.
-5. Add replay-based golden tests after the incident replay runner exists.
-6. Keep placeholder tests out of release claims; mark Docker-required tests clearly.
+1. Keep `scripts/test-fast.sh` as the non-Docker pre-commit/release-candidate check.
+2. Keep `scripts/smoke-v2-local.sh` as the no-Docker local release smoke before Docker validation.
+3. Use `scripts/benchmark-v2-local.sh` for point-in-time local workflow timings when preparing V2
+   checkpoints, without presenting them as production performance.
+4. Fill out `docs/V2_RELEASE_CHECKLIST.md` for the exact release candidate commit before tagging.
+5. Execute `docs/V2_DOCKER_VERIFICATION_PLAN.md` before claiming full-stack V2 validation.
+6. Add a documented `make test-docker` or CI job for `mvn verify` plus smoke tests.
+7. Add schema/event compatibility tests for `libs/cco-events` and Kafka payloads.
+8. Expand Vitest coverage for console workflows and add Playwright only when backend smoke fixtures
+   are stable.
+9. Expand replay-based golden tests as simulator scenarios mature.
+10. Keep placeholder tests out of release claims; mark Docker-required tests clearly.
 
 Services/files likely affected:
 

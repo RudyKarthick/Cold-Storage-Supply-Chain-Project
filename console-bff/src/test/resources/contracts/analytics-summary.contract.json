@@ -1,0 +1,35 @@
+{
+  "endpoint": "GET /api/bff/analytics/summary",
+  "requiredTopLevelFields": [
+    "totalDecisions",
+    "decisionsByOutcome",
+    "decisionsBySource",
+    "humanApprovalRequiredCount",
+    "rulModelHealth",
+    "ontologyEnrichment",
+    "decisionAggregationScope"
+  ],
+  "nullableTopLevelFields": ["rulModelHealth"],
+  "numericFields": ["totalDecisions", "humanApprovalRequiredCount"],
+  "mapFields": ["decisionsByOutcome", "decisionsBySource"],
+  "requiredObjectFields": ["ontologyEnrichment"],
+  "ontologyEnrichment": {
+    "requiredFields": [
+      "decisionsByCustomerPriority",
+      "decisionsBySlaPolicy",
+      "decisionsByTransportLane",
+      "decisionsByFacility",
+      "decisionsByWarehouse",
+      "status",
+      "limitation"
+    ],
+    "mapFields": [
+      "decisionsByCustomerPriority",
+      "decisionsBySlaPolicy",
+      "decisionsByTransportLane",
+      "decisionsByFacility",
+      "decisionsByWarehouse"
+    ]
+  },
+  "upstreamUnavailableBehavior": "RUL model health is nullable; ontology enrichment returns empty maps and documented status/limitation"
+}

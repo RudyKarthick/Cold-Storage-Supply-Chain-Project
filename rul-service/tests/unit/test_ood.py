@@ -28,3 +28,6 @@ def test_unknown_commodity_uses_rule_fallback_low_confidence(calculator: RulCalc
     assert "rule_fallback" in prediction.flags
     assert prediction.confidence < 0.5
     assert prediction.point_estimate_hours >= 0.0
+    assert prediction.explanation is not None
+    assert prediction.explanation["fallback_source"] == "out_of_distribution_commodity"
+    assert "RUL-FALLBACK-OOD-COMMODITY" in prediction.explanation["rule_ids"]

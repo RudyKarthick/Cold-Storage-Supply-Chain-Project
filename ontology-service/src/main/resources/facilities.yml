@@ -1,0 +1,31 @@
+# Facility and warehouse metadata for read-only V2 ontology/business-rule lookups.
+cco:
+  business-rules:
+    facilities:
+      fac-sfo-cold-1:
+        name: San Francisco Cold Hub
+        facility-type: WAREHOUSE
+        city: San Francisco
+        country: US
+        timezone: America/Los_Angeles
+      fac-lax-crossdock-1:
+        name: Los Angeles Cross Dock
+        facility-type: CROSS_DOCK
+        city: Los Angeles
+        country: US
+        timezone: America/Los_Angeles
+      fac-phx-dc-1:
+        name: Phoenix Distribution Center
+        facility-type: DISTRIBUTION_CENTER
+        city: Phoenix
+        country: US
+        timezone: America/Phoenix
+    warehouses:
+      wh-sfo-frozen:
+        name: SFO Frozen Zone
+        facility-id: fac-sfo-cold-1
+        temperature-zone: FROZEN
+      wh-sfo-chilled:
+        name: SFO Chilled Zone
+        facility-id: fac-sfo-cold-1
+        temperature-zone: CHILLED

@@ -13,6 +13,8 @@ export interface ContainerSummary {
   updatedAt: string | null;
   latitude: number | null;
   longitude: number | null;
+  temperature?: number | null;
+  relativeHumidity?: number | null;
 }
 
 export interface FleetReadModel {
@@ -64,6 +66,67 @@ export interface AgentDecisionRecord {
   proposedAction?: unknown;
   guardrails?: unknown;
   decidedAt: string | null;
+}
+
+export interface AnalyticsSummary {
+  totalDecisions: number;
+  decisionsByOutcome: Record<string, number>;
+  decisionsBySource: Record<string, number>;
+  humanApprovalRequiredCount: number;
+  rulModelHealth: unknown | null;
+  ontologyEnrichment: OntologyAnalyticsEnrichment;
+  decisionAggregationScope: string;
+}
+
+export interface OntologyAnalyticsEnrichment {
+  decisionsByCustomerPriority: Record<string, number>;
+  decisionsBySlaPolicy: Record<string, number>;
+  decisionsByTransportLane: Record<string, number>;
+  decisionsByFacility: Record<string, number>;
+  decisionsByWarehouse: Record<string, number>;
+  status: 'AVAILABLE_DATA' | 'PARTIAL_AVAILABLE_DATA' | 'NOT_AVAILABLE' | 'REQUIRES_DECISION_TO_ONTOLOGY_LINKAGE' | string;
+  limitation: string;
+}
+
+export interface CopilotAskRequest {
+  query: string;
+  topK?: number;
+  containerId?: string;
+  customerId?: string;
+  laneId?: string;
+  transportLaneId?: string;
+  facilityId?: string;
+  warehouseId?: string;
+  slaPolicyId?: string;
+}
+
+export interface CopilotCitation {
+  chunkId?: string;
+  sourceId?: string;
+  text?: string;
+  score?: number;
+  citation?: string;
+  [key: string]: unknown;
+}
+
+export interface CopilotAnswer {
+  answer?: string;
+  citedChunks?: CopilotCitation[];
+  citations?: CopilotCitation[];
+  sources?: CopilotCitation[];
+  insufficientContext?: boolean | string;
+  insufficient_context?: boolean | string;
+  contextEnrichment?: CopilotContextEnrichment;
+  [key: string]: unknown;
+}
+
+export interface CopilotContextEnrichment {
+  status: 'NOT_PROVIDED' | 'NOT_SUPPORTED_YET' | 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | string;
+  metadataStatus: 'NOT_PROVIDED' | 'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | string;
+  requestedLookups: number;
+  availableLookups: number;
+  metadata: unknown;
+  limitation: string;
 }
 
 export interface AgentApproval {

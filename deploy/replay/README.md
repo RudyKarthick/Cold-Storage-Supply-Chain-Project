@@ -9,6 +9,7 @@ Implemented now:
 - `deploy/replay/scenarios/temp-excursion-basic.json`
 - `deploy/replay/replay_runner.py`
 - non-Docker parser/validation tests under `deploy/replay/tests`
+- no-Docker regression fixtures under `deploy/replay/regression`
 
 Not implemented yet:
 
@@ -152,6 +153,15 @@ The first scenario is `temp-excursion-basic`:
 
 This scenario should be deliberately close to `deploy/smoke/smoke-test.sh`, but file-driven and repeatable.
 
+For generated telemetry datasets that are not wrapped as replay scenarios yet, use
+`deploy/simulator/simulator.py`. The simulator is self-contained and emits the same core telemetry
+fields that replay publishes through MQTT.
+
+Replay can also load simulator JSON arrays directly. The runner wraps the array in memory as a
+`replay-scenario/v1` document, derives relative offsets from `device_timestamp`, and publishes the
+same core telemetry payload shape. No simulator metadata, `carrier_id`, or `replay_run_id` is added
+to the emitted telemetry event.
+
 ## Run
 
 Validate and print MQTT payloads without Docker:
@@ -163,6 +173,59 @@ python3 deploy/replay/replay_runner.py \
   --no-wait \
   --replay-run-id replay-local-1
 ```
+
+Replay simulator-generated JSON without Docker:
+
+```bash
+python3 deploy/simulator/simulator.py \
+  --scenario normal-journey \
+  --seed 7 \
+  --event-count 4 \
+  --output-json /tmp/simulator-normal-journey.json
+
+python3 deploy/replay/replay_runner.py \
+  /tmp/simulator-normal-journey.json \
+  --dry-run \
+  --no-wait \
+  --replay-run-id sim-replay-local-1
+```
+
+The repository includes `deploy/replay/scenarios/simulator-normal-journey.json` as a small fixture
+generated from the simulator command above. Because simulator telemetry events do not carry
+`carrier_id`, replay uses the simulator default carrier ID `carrier-sim-1` while rendering the MQTT
+topic.
+
+## V2 Local Smoke
+
+The no-Docker V2 local smoke workflow exercises replay and simulator entry points without publishing
+to MQTT:
+
+```bash
+./scripts/smoke-v2-local.sh
+```
+
+The smoke script runs the fast validation lane, dry-runs `temp-excursion-basic`, dry-runs the
+temperature-excursion simulator, and dry-runs replay of the simulator normal-journey fixture. It does
+not start Docker, Kafka, Postgres, Keycloak, backend services, or a real MQTT broker.
+
+## Regression Fixtures
+
+Replay regression fixtures live under:
+
+```text
+deploy/replay/regression/
+```
+
+Current golden simulator outputs:
+
+- `normal-journey.seed101.json`
+- `temperature-excursion.seed202.json`
+- `telemetry-loss.seed303.json`
+
+These are simulator telemetry arrays, not event-schema changes. Tests regenerate the same scenarios
+with fixed seeds and compare them to the fixture files so deterministic output changes are visible in
+review. The same tests load the fixtures through `replay_runner.py` in dry-run mode and count rendered
+MQTT payloads without publishing.
 
 Publish to a local MQTT broker:
 
@@ -183,7 +246,10 @@ Non-Docker tests:
 - Required metadata validation tests.
 - Topic rendering tests for MQTT topic templates.
 - Dry-run test that converts scenario events into publishable MQTT payloads.
+- Simulator-output validation and dry-run replay tests.
 - Golden-output tests for deterministic ordering and generated timestamps.
+- Replay regression tests for normal journey, temperature excursion, telemetry loss, duplicate
+  sequence numbers, and out-of-order timestamp representation.
 
 Run:
 

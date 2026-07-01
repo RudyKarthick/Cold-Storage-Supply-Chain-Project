@@ -9,7 +9,46 @@ Every relationship carries `valid_from` / `valid_to` so the graph can be reconst
 **as-of any past timestamp** — even after mid-shipment reassignment or reefer reuse.
 Stores per-batch thermal profiles and resolves mixed loads to the tightest tolerance.
 
+The V2 metadata foundation also exposes read-only configuration-backed business-rule metadata for
+facilities, warehouses, transport lanes, customers, customer priority, and SLA policies. These
+lookups are not wired into risk evaluation, RUL, telemetry validation, or agent decisions yet.
+
 SRS requirements: FR-ONT-01..06, EC-BIZ-03, EC-MOD-05, NFR-MAINT-01.
+
+## Read-only APIs
+
+Existing graph/profile APIs:
+
+- `GET /containers/{containerId}/as-of/{asOf}`
+- `POST /containers/graph-query`
+- `GET /batches/{batchId}/thermal-profile`
+- `GET /batches/containers/{containerId}/tightest-profile?asOf={instant}`
+
+V2 metadata and business-rule lookup APIs:
+
+- `GET /business-rules/facilities`
+- `GET /business-rules/facilities/{facilityId}`
+- `GET /business-rules/warehouses`
+- `GET /business-rules/warehouses/{warehouseId}`
+- `GET /business-rules/lanes`
+- `GET /business-rules/lanes/{laneId}`
+- `GET /business-rules/customers`
+- `GET /business-rules/customers/{customerId}`
+- `GET /business-rules/customers/{customerId}/priority`
+- `GET /business-rules/customers/{customerId}/sla-policy`
+- `GET /business-rules/sla-policies`
+- `GET /business-rules/sla-policies/{policyId}`
+
+Configuration-backed metadata lives in:
+
+- `src/main/resources/facilities.yml`
+- `src/main/resources/lanes.yml`
+- `src/main/resources/customers.yml`
+- `src/main/resources/sla-policies.yml`
+
+The service validates cross-references at startup, for example lane facility references and customer
+SLA policy references. This slice is a metadata expansion only; runtime decision behavior is
+unchanged.
 
 ## Running locally
 

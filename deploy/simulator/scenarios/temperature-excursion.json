@@ -1,0 +1,5 @@
+{
+  "scenario": "temperature-excursion",
+  "description": "Gradual temperature rise followed by thermal recovery.",
+  "eventCount": 16
+}

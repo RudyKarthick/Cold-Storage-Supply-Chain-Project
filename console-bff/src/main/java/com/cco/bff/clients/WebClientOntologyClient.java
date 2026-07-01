@@ -24,4 +24,58 @@ public class WebClientOntologyClient implements OntologyClient {
                 .bodyToMono(JsonNode.class)
                 .block();
     }
+
+    @Override
+    public JsonNode customerPriority(String customerId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/customers/{customerId}/priority", customerId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
+
+    @Override
+    public JsonNode customerSlaPolicy(String customerId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/customers/{customerId}/sla-policy", customerId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
+
+    @Override
+    public JsonNode slaPolicy(String policyId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/sla-policies/{policyId}", policyId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
+
+    @Override
+    public JsonNode lane(String laneId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/lanes/{laneId}", laneId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
+
+    @Override
+    public JsonNode facility(String facilityId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/facilities/{facilityId}", facilityId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
+
+    @Override
+    public JsonNode warehouse(String warehouseId) {
+        return ontologyWebClient.get()
+                .uri("/business-rules/warehouses/{warehouseId}", warehouseId)
+                .retrieve()
+                .bodyToMono(JsonNode.class)
+                .block();
+    }
 }

@@ -1,0 +1,5 @@
+{
+  "scenario": "normal-journey",
+  "description": "GPS movement with stable temperature and humidity.",
+  "eventCount": 12
+}

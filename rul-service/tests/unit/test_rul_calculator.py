@@ -17,6 +17,15 @@ def test_prediction_has_uncertainty_band_and_audit_snapshot(
     assert prediction.model_version == "stub-model:v1"
     assert prediction.feature_snapshot["batch_id"] == "batch-1"
     assert prediction.feature_snapshot["thermal_dose"] == 3.0
+    assert prediction.explanation is not None
+    assert prediction.explanation["confidence_source"] == (
+        "deterministic confidence penalty from excursion count and humidity deviation"
+    )
+    assert "RUL-DETERMINISTIC-001" in prediction.explanation["rule_ids"]
+    assert any(
+        item["name"] == "thermal_dose" and item["value"] == 3.0
+        for item in prediction.explanation["contributing_measurements"]
+    )
 
 
 def test_damage_features_reduce_stub_model_rul(calculator: RulCalculator) -> None:
@@ -56,3 +65,10 @@ def test_damage_features_reduce_stub_model_rul(calculator: RulCalculator) -> Non
     assert damaged_prediction.upper_bound_hours - damaged_prediction.lower_bound_hours > (
         mild_prediction.upper_bound_hours - mild_prediction.lower_bound_hours
     )
+    assert damaged_prediction.explanation is not None
+    uncertainty = next(
+        threshold
+        for threshold in damaged_prediction.explanation["triggered_thresholds"]
+        if threshold["rule_id"] == "RUL-UNCERTAINTY-BAND"
+    )
+    assert uncertainty["triggered"] is True

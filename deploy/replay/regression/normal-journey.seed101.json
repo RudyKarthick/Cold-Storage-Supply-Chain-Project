@@ -1,0 +1,80 @@
+[
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 1,
+    "device_timestamp": "2026-06-30T12:00:00Z",
+    "temperature": 2.17,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 86.02,
+    "latitude": 25.761765,
+    "longitude": -80.192044,
+    "door_open": false,
+    "battery_voltage": 3.9
+  },
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 2,
+    "device_timestamp": "2026-06-30T12:01:00Z",
+    "temperature": 1.9,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 84.33,
+    "latitude": 25.833814,
+    "longitude": -80.180769,
+    "door_open": false,
+    "battery_voltage": 3.896
+  },
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 3,
+    "device_timestamp": "2026-06-30T12:02:00Z",
+    "temperature": 1.9,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 86.13,
+    "latitude": 25.905811,
+    "longitude": -80.169846,
+    "door_open": false,
+    "battery_voltage": 3.892
+  },
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 4,
+    "device_timestamp": "2026-06-30T12:03:00Z",
+    "temperature": 1.85,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 85.65,
+    "latitude": 25.977776,
+    "longitude": -80.159345,
+    "door_open": false,
+    "battery_voltage": 3.888
+  },
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 5,
+    "device_timestamp": "2026-06-30T12:04:00Z",
+    "temperature": 1.94,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 85.33,
+    "latitude": 26.050153,
+    "longitude": -80.148223,
+    "door_open": false,
+    "battery_voltage": 3.884
+  },
+  {
+    "device_id": "device-reg-normal",
+    "container_id": "container-reg-normal",
+    "sequence_number": 6,
+    "device_timestamp": "2026-06-30T12:05:00Z",
+    "temperature": 1.97,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 84.53,
+    "latitude": 26.122323,
+    "longitude": -80.137533,
+    "door_open": false,
+    "battery_voltage": 3.88
+  }
+]

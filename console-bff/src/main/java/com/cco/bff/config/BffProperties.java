@@ -72,6 +72,8 @@ public class BffProperties {
         private String notificationUrl = "http://localhost:8094";
         private String auditUrl = "http://localhost:8095";
         private String agentUrl = "http://localhost:8096";
+        private String rulUrl = "http://localhost:8000";
+        private String knowledgeUrl = "http://localhost:8097";
 
         public String getOntologyUrl() {
             return ontologyUrl;
@@ -111,6 +113,22 @@ public class BffProperties {
 
         public void setAgentUrl(String agentUrl) {
             this.agentUrl = agentUrl;
+        }
+
+        public String getRulUrl() {
+            return rulUrl;
+        }
+
+        public void setRulUrl(String rulUrl) {
+            this.rulUrl = rulUrl;
+        }
+
+        public String getKnowledgeUrl() {
+            return knowledgeUrl;
+        }
+
+        public void setKnowledgeUrl(String knowledgeUrl) {
+            this.knowledgeUrl = knowledgeUrl;
         }
     }
 }

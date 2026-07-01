@@ -7,6 +7,64 @@ the application stack.
 Jenkins is intentionally separate from `deploy/docker-compose.yml` so it does
 not compete with the app stack unless you explicitly start it.
 
+## Fast No-Docker Checks
+
+For local validation before starting Jenkins or Docker, run the repository fast lane:
+
+```bash
+./scripts/test-fast.sh
+```
+
+That script runs Maven unit tests, console-bff contract tests through Maven, RUL pytest, replay
+unit/regression tests, simulator unit tests, console Vitest component tests, and the console
+TypeScript/Vite build without Docker or Testcontainers. It is not a substitute for the
+Jenkins/Docker workflow below, which still covers Docker image builds and Docker/Testcontainers
+verification.
+
+## V2 Local Smoke Test
+
+For a release-style local smoke pass that still avoids Docker, run:
+
+```bash
+./scripts/smoke-v2-local.sh
+```
+
+That script runs `scripts/test-fast.sh`, a replay dry-run of `temp-excursion-basic`, a simulator
+temperature-excursion dry-run, and a simulator-fixture-to-replay dry-run. It does not publish to
+MQTT, start backend services, require Keycloak, or run Docker/Testcontainers. Record results with
+`docs/V2_SMOKE_TEST_REPORT.md` and keep Docker verification status separate.
+
+## V2 Local Benchmark Report
+
+For approximate local no-Docker workflow timings, run:
+
+```bash
+./scripts/benchmark-v2-local.sh
+```
+
+The benchmark script times the fast lane, the local smoke workflow, replay dry-run, simulator
+dry-run, simulator JSON generation, and the console production build. It writes
+`docs/V2_PERFORMANCE_REPORT.md`. Treat these numbers as local developer workflow evidence only, not
+production performance or Docker/Testcontainers performance.
+
+## V2 Release Validation
+
+Use the release checklist before tagging a V2 release candidate:
+
+```text
+docs/V2_RELEASE_CHECKLIST.md
+```
+
+Docker/Testcontainers verification remains separate and should stay marked `NOT YET RUN` until it is
+actually executed. The Docker plan is:
+
+```text
+docs/V2_DOCKER_VERIFICATION_PLAN.md
+```
+
+Do not claim full-stack validation for `v2.0` unless Docker image build, stack startup, `mvn verify`,
+applicable smoke checks, and log review have completed.
+
 ## Start Jenkins
 
 From the repository root:

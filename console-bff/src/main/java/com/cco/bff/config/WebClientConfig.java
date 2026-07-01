@@ -37,6 +37,16 @@ public class WebClientConfig {
         return client(properties.getServices().getAgentUrl());
     }
 
+    @Bean
+    public WebClient rulWebClient(BffProperties properties) {
+        return client(properties.getServices().getRulUrl());
+    }
+
+    @Bean
+    public WebClient knowledgeWebClient(BffProperties properties) {
+        return client(properties.getServices().getKnowledgeUrl());
+    }
+
     private WebClient client(String baseUrl) {
         return WebClient.builder()
                 .baseUrl(baseUrl)

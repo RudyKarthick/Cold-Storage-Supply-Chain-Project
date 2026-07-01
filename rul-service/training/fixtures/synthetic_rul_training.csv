@@ -1,0 +1,9 @@
+commodity,window_start,window_end,feature_timestamp,rolling_temp_mean_c,rolling_temp_variance,time_above_limit_hours,excursion_count,excursion_magnitude_c,humidity_deviation,door_open_count,time_in_transit_hours,remaining_useful_life_hours,censored,quality_flag,source
+salmon,2026-06-01T00:00:00Z,2026-06-01T02:00:00Z,2026-06-01T02:00:00Z,2.0,0.2,0.0,0,0.0,2.0,0,2.0,230.0,false,ok,synthetic
+salmon,2026-06-01T02:00:00Z,2026-06-01T06:00:00Z,2026-06-01T06:00:00Z,4.5,1.1,0.5,1,1.5,6.0,1,6.0,205.0,false,ok,synthetic
+salmon,2026-06-01T06:00:00Z,2026-06-01T12:00:00Z,2026-06-01T12:00:00Z,7.5,3.0,2.5,3,7.0,12.0,2,12.0,150.0,false,ok,synthetic
+salmon,2026-06-01T12:00:00Z,2026-06-02T00:00:00Z,2026-06-02T00:00:00Z,9.0,4.4,5.0,5,13.0,18.0,4,24.0,88.0,false,ok,synthetic
+mango,2026-06-01T00:00:00Z,2026-06-01T04:00:00Z,2026-06-01T04:00:00Z,10.0,0.5,0.0,0,0.0,3.0,0,4.0,310.0,false,ok,synthetic
+mango,2026-06-01T04:00:00Z,2026-06-01T10:00:00Z,2026-06-01T10:00:00Z,12.5,1.2,0.2,1,0.8,6.0,1,10.0,285.0,false,ok,synthetic
+mango,2026-06-01T10:00:00Z,2026-06-02T00:00:00Z,2026-06-02T00:00:00Z,16.5,2.5,1.5,2,4.5,10.0,2,24.0,220.0,false,ok,synthetic
+mango,2026-06-02T00:00:00Z,2026-06-03T00:00:00Z,2026-06-03T00:00:00Z,20.0,5.0,4.0,4,11.0,20.0,3,48.0,150.0,false,ok,synthetic

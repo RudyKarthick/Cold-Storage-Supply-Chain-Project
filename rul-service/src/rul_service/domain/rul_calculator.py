@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from rul_service.domain.cold_start import conservative_baseline, has_low_history
+from rul_service.domain.explanations import build_rul_explanation
 from rul_service.domain.irreversibility import IrreversibilityGuard
 from rul_service.domain.models import FeatureVector, RulPrediction
 from rul_service.domain.ood import parse_commodity, rule_based_fallback
@@ -22,15 +23,17 @@ class RulCalculator:
         commodity = parse_commodity(features.commodity_class)
         if commodity is None:
             prediction = rule_based_fallback(features)
-            return self._irreversibility_guard.enforce(
+            prediction = self._irreversibility_guard.enforce(
                 prediction, has_logged_excursion=self._has_logged_excursion(features)
             )
+            return self._with_explanation(features, prediction)
 
         if has_low_history(features):
             prediction = conservative_baseline(features, commodity)
-            return self._irreversibility_guard.enforce(
+            prediction = self._irreversibility_guard.enforce(
                 prediction, has_logged_excursion=self._has_logged_excursion(features)
             )
+            return self._with_explanation(features, prediction)
 
         point = max(0.0, self._model.predict_hours(features))
         uncertainty_width = self._uncertainty_width(features, point)
@@ -49,9 +52,10 @@ class RulCalculator:
             feature_snapshot=features.snapshot(),
             flags=(),
         )
-        return self._irreversibility_guard.enforce(
+        prediction = self._irreversibility_guard.enforce(
             prediction, has_logged_excursion=self._has_logged_excursion(features)
         )
+        return self._with_explanation(features, prediction)
 
     def _confidence(self, features: FeatureVector) -> float:
         penalty = min(
@@ -76,6 +80,9 @@ class RulCalculator:
             or features.thermal_dose > 0
             or features.degree_hours > 0
         )
+
+    def _with_explanation(self, features: FeatureVector, prediction: RulPrediction) -> RulPrediction:
+        return replace(prediction, explanation=build_rul_explanation(features, prediction).to_dict())
 
 
 def clamp_prediction(prediction: RulPrediction, max_hours: float) -> RulPrediction:

@@ -1,0 +1,9 @@
+{
+  "endpoint": "GET /api/bff/agent/decisions",
+  "requiredTopLevelFields": ["items", "page", "size", "totalItems", "totalPages"],
+  "arrayFields": ["items"],
+  "numericFields": ["page", "size", "totalItems", "totalPages"],
+  "requiredItemFields": ["decisionId", "containerId", "outcome", "humanApprovalRequired", "decidedAt"],
+  "nullableItemFields": ["source", "confidence", "reason", "actionType", "proposedAction", "guardrails", "decidedAt"],
+  "upstreamUnavailableBehavior": "agent-client errors are propagated; no fallback decision rows are invented"
+}

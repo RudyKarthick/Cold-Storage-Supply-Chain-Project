@@ -47,6 +47,14 @@ class RiskEvaluatorTest {
         assertThat(transition.get().from()).isEqualTo(RiskLevel.SAFE);
         assertThat(transition.get().to()).isEqualTo(RiskLevel.WARNING);
         assertThat(transition.get().reason()).isEqualTo(TransitionReason.RUL_BREACH);
+        assertThat(transition.get().explanation()).isNotNull();
+        assertThat(transition.get().explanation().summary()).contains("SAFE -> WARNING");
+        assertThat(transition.get().explanation().ruleIds()).contains("RISK-EVAL-HYSTERESIS");
+        assertThat(transition.get().explanation().triggeredThresholds())
+                .anySatisfy(threshold -> {
+                    assertThat(threshold.ruleId()).isEqualTo("RISK-HYSTERESIS-BREACH-COUNT");
+                    assertThat(threshold.triggered()).isTrue();
+                });
     }
 
     @Test
@@ -74,6 +82,11 @@ class RiskEvaluatorTest {
         assertThat(narrowCounters.warningBreachCount()).isZero();
         assertThat(wideTransition).isPresent();
         assertThat(wideTransition.get().reason()).isEqualTo(TransitionReason.UNCERTAINTY_BREACH);
+        assertThat(wideTransition.get().explanation().triggeredThresholds())
+                .anySatisfy(threshold -> {
+                    assertThat(threshold.ruleId()).isEqualTo("RISK-UNCERTAINTY-WIDENING");
+                    assertThat(threshold.triggered()).isTrue();
+                });
     }
 
     @Test
@@ -144,6 +157,12 @@ class RiskEvaluatorTest {
         assertThat(transition.get().from()).isEqualTo(RiskLevel.CRITICAL);
         assertThat(transition.get().to()).isEqualTo(RiskLevel.WARNING);
         assertThat(transition.get().reason()).isEqualTo(TransitionReason.RECOVERY);
+        assertThat(transition.get().explanation().summary()).contains("CRITICAL -> WARNING");
+        assertThat(transition.get().explanation().triggeredThresholds())
+                .anySatisfy(threshold -> {
+                    assertThat(threshold.ruleId()).isEqualTo("RISK-HYSTERESIS-RECOVERY-COUNT");
+                    assertThat(threshold.triggered()).isTrue();
+                });
     }
 
     @Test

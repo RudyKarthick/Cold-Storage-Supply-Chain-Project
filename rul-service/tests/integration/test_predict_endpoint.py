@@ -40,8 +40,11 @@ def test_health_and_ready_endpoints() -> None:
     with TestClient(app) as client:
         health = client.get("/health")
         ready = client.get("/ready")
+        model_health = client.get("/model/health")
 
     assert health.status_code == 200
     assert health.json() == {"status": "UP"}
     assert ready.status_code == 200
     assert ready.json()["status"] == "READY"
+    assert model_health.status_code == 200
+    assert model_health.json()["model_loading_enabled"] is False

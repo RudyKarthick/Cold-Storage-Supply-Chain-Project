@@ -21,6 +21,15 @@ function riskRank(container: ContainerSummary): number {
   return 1;
 }
 
+function telemetryLabel(container: ContainerSummary): string | null {
+  if (container.temperature == null && container.relativeHumidity == null) {
+    return null;
+  }
+  const temperature = container.temperature == null ? 'n/a' : `${container.temperature.toFixed(1)}C`;
+  const humidity = container.relativeHumidity == null ? 'n/a' : `${container.relativeHumidity.toFixed(0)}% RH`;
+  return `${temperature} · ${humidity}`;
+}
+
 export function FleetViewPage({ token }: { token: string }) {
   const [selected, setSelected] = useState<ContainerSummary | null>(null);
 
@@ -76,6 +85,7 @@ export function FleetViewPage({ token }: { token: string }) {
               <span className={`risk-pill ${container.telemetryLost ? 'lost' : container.riskLevel.toLowerCase()}`}>
                 {container.telemetryLost ? 'TELEMETRY_LOST' : container.riskLevel}
               </span>
+              {telemetryLabel(container) ? <small>{telemetryLabel(container)}</small> : null}
               <small>{container.latestAlertType ?? 'No alert'} · {container.updatedAt ?? 'No timestamp'}</small>
             </button>
           ))}

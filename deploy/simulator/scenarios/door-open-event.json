@@ -1,0 +1,5 @@
+{
+  "scenario": "door-open-event",
+  "description": "Temporary temperature increase while the door-open flag is true.",
+  "eventCount": 12
+}

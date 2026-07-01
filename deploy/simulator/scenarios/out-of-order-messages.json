@@ -1,0 +1,5 @@
+{
+  "scenario": "out-of-order-messages",
+  "description": "Timestamp ordering anomaly while preserving the existing telemetry schema.",
+  "eventCount": 12
+}

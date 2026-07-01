@@ -1,0 +1,69 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+describe('api client mode selection', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('uses real BFF fetch calls by default', async () => {
+    vi.stubEnv('VITE_API_MODE', '');
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        containers: []
+      })
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { fetchFleet, mockApiEnabled } = await import('./client');
+
+    const fleet = await fetchFleet('real-token');
+
+    expect(mockApiEnabled).toBe(false);
+    expect(fleet.containers).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:8080/api/bff/fleet',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer real-token',
+          Accept: 'application/json'
+        })
+      })
+    );
+  });
+
+  it('returns representative mock data without calling BFF endpoints in mock mode', async () => {
+    vi.stubEnv('VITE_API_MODE', 'mock');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const {
+      askCopilot,
+      fetchAgentDecisions,
+      fetchAgentStatus,
+      fetchAnalyticsSummary,
+      fetchFleet,
+      fetchOpenAlerts,
+      mockApiEnabled,
+      setKillSwitch
+    } = await import('./client');
+
+    const fleet = await fetchFleet('mock-token');
+    const alerts = await fetchOpenAlerts('mock-token');
+    const decisions = await fetchAgentDecisions('mock-token');
+    const analytics = await fetchAnalyticsSummary('mock-token');
+    await setKillSwitch({ enabled: true }, 'mock-token');
+    const status = await fetchAgentStatus('mock-token');
+    const copilot = await askCopilot({ query: 'What should I inspect?' }, 'mock-token');
+
+    expect(mockApiEnabled).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fleet.containers.map((container) => container.containerId)).toContain('mock-container-critical');
+    expect(alerts[0].containerId).toBe('mock-container-critical');
+    expect(decisions.items[0].decisionId).toBe('mock-decision-1');
+    expect(analytics.totalDecisions).toBe(2);
+    expect(status.killSwitchEnabled).toBe(true);
+    expect(copilot.answer).toContain('What should I inspect?');
+  });
+});

@@ -1,0 +1,19 @@
+# SLA policies are metadata only in this slice; runtime decisions do not consume them yet.
+cco:
+  business-rules:
+    sla-policies:
+      sla-pharma-critical:
+        name: Critical Pharma SLA
+        max-transit-hours: 24
+        max-temperature-excursion-minutes: 5
+        human-review-required: true
+      sla-produce-priority:
+        name: Priority Produce SLA
+        max-transit-hours: 72
+        max-temperature-excursion-minutes: 30
+        human-review-required: false
+      sla-standard-cold:
+        name: Standard Cold Chain SLA
+        max-transit-hours: 96
+        max-temperature-excursion-minutes: 60
+        human-review-required: false

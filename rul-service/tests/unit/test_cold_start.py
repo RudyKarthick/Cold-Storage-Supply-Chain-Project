@@ -16,3 +16,7 @@ def test_no_history_returns_conservative_low_confidence_baseline(
     assert prediction.confidence < 0.5
     assert prediction.model_version.startswith("cold-start-baseline:mango")
     assert prediction.point_estimate_hours < 240.0
+    assert prediction.explanation is not None
+    assert prediction.explanation["fallback_source"] == "cold_start_low_history"
+    assert "RUL-FALLBACK-COLD-START" in prediction.explanation["rule_ids"]
+    assert prediction.explanation["triggered_thresholds"][1]["triggered"] is True

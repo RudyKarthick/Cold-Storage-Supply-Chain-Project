@@ -1,0 +1,16 @@
+# Transport lane metadata is read-only in this V2 slice.
+cco:
+  business-rules:
+    lanes:
+      lane-sfo-lax:
+        origin-facility-id: fac-sfo-cold-1
+        destination-facility-id: fac-lax-crossdock-1
+        carrier-id: carrier-west-1
+        mode: TRUCK
+        planned-duration-hours: 9.5
+      lane-lax-phx:
+        origin-facility-id: fac-lax-crossdock-1
+        destination-facility-id: fac-phx-dc-1
+        carrier-id: carrier-west-1
+        mode: TRUCK
+        planned-duration-hours: 6.0

@@ -1,0 +1,5 @@
+{
+  "scenario": "telemetry-loss",
+  "description": "Missing telemetry interval followed by resumed publishing.",
+  "eventCount": 12
+}

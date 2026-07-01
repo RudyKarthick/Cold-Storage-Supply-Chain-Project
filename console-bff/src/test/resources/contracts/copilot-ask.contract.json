@@ -1,0 +1,12 @@
+{
+  "endpoint": "POST /api/bff/copilot/ask",
+  "requiredTopLevelFields": ["contextEnrichment"],
+  "optionalTopLevelFields": ["answer", "citedChunks", "citations", "sources", "insufficientContext", "insufficient_context"],
+  "arrayFields": ["citedChunks", "citations", "sources"],
+  "contextEnrichment": {
+    "requiredFields": ["status", "metadataStatus", "requestedLookups", "availableLookups", "metadata", "limitation"],
+    "numericFields": ["requestedLookups", "availableLookups"],
+    "objectFields": ["metadata"]
+  },
+  "upstreamUnavailableBehavior": "ontology lookup failures are reported in contextEnrichment; BFF does not invent answers"
+}

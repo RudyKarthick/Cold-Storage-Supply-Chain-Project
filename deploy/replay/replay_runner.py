@@ -26,6 +26,20 @@ REQUIRED_EVENT = (
     "doorOpen",
     "batteryVoltage",
 )
+REQUIRED_SIMULATOR_EVENT = (
+    "device_id",
+    "container_id",
+    "sequence_number",
+    "device_timestamp",
+    "temperature",
+    "temperature_unit",
+    "relative_humidity",
+    "latitude",
+    "longitude",
+    "door_open",
+    "battery_voltage",
+)
+SIMULATOR_DEFAULT_CARRIER_ID = "carrier-sim-1"
 
 
 class ScenarioValidationError(ValueError):
@@ -63,10 +77,63 @@ def load_scenario(path: Path) -> dict[str, Any]:
             scenario = json.load(handle)
     except json.JSONDecodeError as exc:
         raise ScenarioValidationError(f"invalid JSON: {exc}") from exc
+    if isinstance(scenario, list):
+        scenario = scenario_from_simulator_events(scenario, path)
     if not isinstance(scenario, dict):
-        raise ScenarioValidationError("scenario must be a JSON object")
+        raise ScenarioValidationError("scenario must be a JSON object or simulator event array")
     validate_scenario(scenario)
     return scenario
+
+
+def scenario_from_simulator_events(events: list[Any], path: Path) -> dict[str, Any]:
+    if not events:
+        raise ScenarioValidationError("simulator event array must be non-empty")
+    for index, event in enumerate(events):
+        if not isinstance(event, dict):
+            raise ScenarioValidationError(f"simulator events[{index}] must be an object")
+        require_keys(event, REQUIRED_SIMULATOR_EVENT, f"simulator events[{index}]")
+
+    first_event = events[0]
+    base_time = parse_event_time(first_event["device_timestamp"], "simulator events[0].device_timestamp")
+    replay_events = []
+    previous_offset = -1
+    for index, event in enumerate(events):
+        event_time = parse_event_time(event["device_timestamp"], f"simulator events[{index}].device_timestamp")
+        offset_ms = int((event_time - base_time).total_seconds() * 1000)
+        if offset_ms < 0:
+            raise ScenarioValidationError("simulator event timestamps must not be earlier than the first event")
+        if offset_ms < previous_offset:
+            raise ScenarioValidationError("simulator events must be ordered by non-decreasing device_timestamp")
+        previous_offset = offset_ms
+        replay_events.append({
+            "offsetMs": offset_ms,
+            "sequenceNumber": event["sequence_number"],
+            "temperature": event["temperature"],
+            "temperatureUnit": event["temperature_unit"],
+            "relativeHumidity": event["relative_humidity"],
+            "latitude": event["latitude"],
+            "longitude": event["longitude"],
+            "doorOpen": event["door_open"],
+            "batteryVoltage": event["battery_voltage"],
+        })
+
+    return {
+        "schemaVersion": "replay-scenario/v1",
+        "scenarioId": f"simulator-{path.stem}",
+        "name": f"Simulator fixture: {path.stem}",
+        "description": "Replay wrapper generated in memory from simulator JSON output.",
+        "metadata": {
+            "containerId": first_event["container_id"],
+            "deviceId": first_event["device_id"],
+            "carrierId": SIMULATOR_DEFAULT_CARRIER_ID,
+        },
+        "publish": {
+            "entrypoint": "mqtt",
+            "topicTemplate": "reefer/{carrierId}/{containerId}/telemetry",
+            "timeMode": "relative",
+        },
+        "events": replay_events,
+    }
 
 
 def validate_scenario(scenario: dict[str, Any]) -> None:
@@ -111,6 +178,15 @@ def require_object(value: dict[str, Any], key: str, label: str) -> dict[str, Any
     if not isinstance(nested, dict):
         raise ScenarioValidationError(f"{label}.{key} must be an object")
     return nested
+
+
+def parse_event_time(value: Any, label: str) -> datetime:
+    if not isinstance(value, str):
+        raise ScenarioValidationError(f"{label} must be an ISO timestamp")
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ScenarioValidationError(f"{label} must be an ISO timestamp") from exc
 
 
 def build_run(scenario: dict[str, Any], replay_run_id: str | None, operator: str) -> ReplayRun:

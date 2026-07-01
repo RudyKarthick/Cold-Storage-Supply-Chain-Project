@@ -1,0 +1,54 @@
+[
+  {
+    "device_id": "device-sim-1",
+    "container_id": "container-sim-1",
+    "sequence_number": 1,
+    "device_timestamp": "2026-06-30T12:00:00Z",
+    "temperature": 2.05,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 83.97,
+    "latitude": 25.761559,
+    "longitude": -80.192079,
+    "door_open": false,
+    "battery_voltage": 3.9
+  },
+  {
+    "device_id": "device-sim-1",
+    "container_id": "container-sim-1",
+    "sequence_number": 2,
+    "device_timestamp": "2026-06-30T12:01:00Z",
+    "temperature": 1.84,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 85.02,
+    "latitude": 25.881962,
+    "longitude": -80.173741,
+    "door_open": false,
+    "battery_voltage": 3.896
+  },
+  {
+    "device_id": "device-sim-1",
+    "container_id": "container-sim-1",
+    "sequence_number": 3,
+    "device_timestamp": "2026-06-30T12:02:00Z",
+    "temperature": 1.85,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 84.02,
+    "latitude": 26.001797,
+    "longitude": -80.15552,
+    "door_open": false,
+    "battery_voltage": 3.892
+  },
+  {
+    "device_id": "device-sim-1",
+    "container_id": "container-sim-1",
+    "sequence_number": 4,
+    "device_timestamp": "2026-06-30T12:03:00Z",
+    "temperature": 1.86,
+    "temperature_unit": "CELSIUS",
+    "relative_humidity": 84.34,
+    "latitude": 26.12234,
+    "longitude": -80.137039,
+    "door_open": false,
+    "battery_voltage": 3.888
+  }
+]

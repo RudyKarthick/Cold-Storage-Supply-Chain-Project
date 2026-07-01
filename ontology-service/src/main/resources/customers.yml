@@ -1,0 +1,16 @@
+# Customer metadata for read-only priority and SLA lookups.
+cco:
+  business-rules:
+    customers:
+      customer-hospital-1:
+        name: Bay Area Hospital Network
+        priority: CRITICAL
+        sla-policy-id: sla-pharma-critical
+      customer-grocery-1:
+        name: West Coast Grocery
+        priority: PRIORITY
+        sla-policy-id: sla-produce-priority
+      customer-wholesale-1:
+        name: Regional Wholesale Foods
+        priority: STANDARD
+        sla-policy-id: sla-standard-cold

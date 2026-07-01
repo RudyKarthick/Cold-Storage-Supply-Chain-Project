@@ -1,0 +1,5 @@
+{
+  "scenario": "duplicate-mqtt-messages",
+  "description": "Duplicate MQTT payloads with repeated sequence numbers.",
+  "eventCount": 12
+}

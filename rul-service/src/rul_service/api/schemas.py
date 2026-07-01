@@ -109,6 +109,7 @@ class RulPredictionOut(BaseModel):
     feature_snapshot: dict[str, Any]
     low_confidence_reason: str | None = None
     flags: tuple[str, ...]
+    explanation: dict[str, Any] | None = None
 
     @classmethod
     def from_domain(cls, prediction: RulPrediction) -> RulPredictionOut:
@@ -124,4 +125,5 @@ class RulPredictionOut(BaseModel):
             feature_snapshot=dict(prediction.feature_snapshot),
             low_confidence_reason=prediction.low_confidence_reason,
             flags=prediction.flags,
+            explanation=dict(prediction.explanation) if prediction.explanation else None,
         )

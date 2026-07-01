@@ -2,7 +2,12 @@ spring:
   application:
     name: ontology-service
   config:
-    import: optional:classpath:thermal-profiles.yml
+    import:
+      - optional:classpath:thermal-profiles.yml
+      - optional:classpath:facilities.yml
+      - optional:classpath:lanes.yml
+      - optional:classpath:customers.yml
+      - optional:classpath:sla-policies.yml
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/cco_ontology
     username: ${POSTGRES_USER:cco}

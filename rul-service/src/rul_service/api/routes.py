@@ -19,6 +19,12 @@ def ready(request: Request) -> dict[str, str]:
     return {"status": "READY", "model_version": calculator.model_version}
 
 
+@router.get("/model/health")
+def model_health(request: Request) -> dict[str, object]:
+    provider = request.app.state.model_status_provider
+    return provider.model_health_status()
+
+
 @router.post("/predict", response_model=RulPredictionOut)
 def predict(payload: FeatureVectorIn, request: Request) -> RulPredictionOut:
     calculator: RulCalculator = request.app.state.rul_calculator

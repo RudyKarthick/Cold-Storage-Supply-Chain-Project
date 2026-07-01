@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str = "http://localhost:5000"
     model_stage: str = "champion"
     onnx_model_path: str | None = None
+    enable_model_loading: bool = False
+    model_artifact_path: str | None = None
+    model_registry_metadata_path: str | None = None
     consumer_enabled: bool = False
     min_history_hours: float = Field(default=1.0, ge=0)
 

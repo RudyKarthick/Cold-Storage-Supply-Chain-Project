@@ -1,4 +1,4 @@
-type Page = 'fleet' | 'alerts' | 'agent' | 'kill-switch';
+type Page = 'fleet' | 'alerts' | 'agent' | 'analytics' | 'copilot' | 'kill-switch';
 
 interface NavRailProps {
   activePage: Page;
@@ -9,6 +9,8 @@ const items: Array<{ page: Page; label: string }> = [
   { page: 'fleet', label: 'Fleet Map' },
   { page: 'alerts', label: 'Alerts' },
   { page: 'agent', label: 'Agent Decisions' },
+  { page: 'analytics', label: 'Analytics' },
+  { page: 'copilot', label: 'Copilot' },
   { page: 'kill-switch', label: 'Kill-Switch' }
 ];
 

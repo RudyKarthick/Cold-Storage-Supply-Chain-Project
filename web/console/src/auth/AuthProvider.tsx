@@ -8,12 +8,14 @@ interface AuthState {
   token: string | null;
   operatorName: string;
   error: string | null;
+  mockAuth: boolean;
   login: () => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 let initPromise: Promise<boolean> | null = null;
+const mockAuthEnabled = (import.meta.env.VITE_AUTH_MODE ?? '').toLowerCase() === 'mock';
 
 function operatorNameFromToken(tokenParsed?: KeycloakTokenParsed): string {
   const preferred = tokenParsed?.preferred_username;
@@ -38,6 +40,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (mockAuthEnabled) {
+      setReady(true);
+      setAuthenticated(true);
+      setToken('mock-local-dev-token');
+      setOperatorName('Mock Local Operator');
+      setError(null);
+      return;
+    }
+
     let mounted = true;
 
     initKeycloak()
@@ -95,8 +106,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       operatorName,
       error,
-      login: () => keycloak.login({ redirectUri: `${window.location.origin}/` }),
-      logout: () => keycloak.logout({ redirectUri: window.location.origin })
+      mockAuth: mockAuthEnabled,
+      login: () => {
+        if (!mockAuthEnabled) {
+          keycloak.login({ redirectUri: `${window.location.origin}/` });
+        }
+      },
+      logout: () => {
+        if (!mockAuthEnabled) {
+          keycloak.logout({ redirectUri: window.location.origin });
+        }
+      }
     }),
     [authenticated, error, operatorName, ready, token]
   );

@@ -14,6 +14,7 @@ import replay_runner
 
 
 SCENARIO_PATH = Path(__file__).resolve().parents[1] / "scenarios" / "temp-excursion-basic.json"
+SIMULATOR_FIXTURE_PATH = Path(__file__).resolve().parents[1] / "scenarios" / "simulator-normal-journey.json"
 
 
 class ReplayRunnerTest(unittest.TestCase):
@@ -62,6 +63,40 @@ class ReplayRunnerTest(unittest.TestCase):
                 "--replay-run-id",
                 "replay-test-1",
             ])
+
+        self.assertEqual(0, exit_code)
+
+    def test_loads_simulator_generated_event_array_as_replay_scenario(self) -> None:
+        scenario = replay_runner.load_scenario(SIMULATOR_FIXTURE_PATH)
+
+        self.assertEqual("simulator-simulator-normal-journey", scenario["scenarioId"])
+        self.assertEqual("container-sim-1", scenario["metadata"]["containerId"])
+        self.assertEqual("device-sim-1", scenario["metadata"]["deviceId"])
+        self.assertEqual("carrier-sim-1", scenario["metadata"]["carrierId"])
+        self.assertEqual([0, 60000, 120000, 180000], [event["offsetMs"] for event in scenario["events"]])
+        self.assertEqual("CELSIUS", scenario["events"][0]["temperatureUnit"])
+
+    def test_simulator_generated_fixture_renders_existing_telemetry_payload(self) -> None:
+        scenario = replay_runner.load_scenario(SIMULATOR_FIXTURE_PATH)
+        started_at = datetime(2026, 6, 30, 12, 0, tzinfo=timezone.utc)
+
+        payload = replay_runner.render_payload(scenario, scenario["events"][1], started_at)
+
+        self.assertEqual("device-sim-1", payload["device_id"])
+        self.assertEqual("container-sim-1", payload["container_id"])
+        self.assertEqual(2, payload["sequence_number"])
+        self.assertEqual("2026-06-30T12:01:00Z", payload["device_timestamp"])
+        self.assertNotIn("carrier_id", payload)
+        self.assertNotIn("replay_run_id", payload)
+
+    def test_cli_dry_run_accepts_simulator_generated_fixture(self) -> None:
+        exit_code = replay_runner.main([
+            str(SIMULATOR_FIXTURE_PATH),
+            "--dry-run",
+            "--no-wait",
+            "--replay-run-id",
+            "sim-replay-test-1",
+        ])
 
         self.assertEqual(0, exit_code)
 

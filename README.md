@@ -32,13 +32,72 @@ This repository is intentionally framed as an engineering MVP, not a production 
 
 ## Verification
 
-Fast checks:
+Fast no-Docker checks:
 
 ```bash
-mvn test
-(cd rul-service && ./.venv/bin/python -m pytest -q)
-(cd web/console && npm run build)
+./scripts/test-fast.sh
 ```
+
+This runs the validated local fast lane:
+
+- `mvn test`
+- RUL service `pytest`
+- incident replay unit/regression tests
+- telemetry simulator unit tests
+- console Vitest component tests
+- console TypeScript/Vite production build
+
+It does not run Docker Compose, Testcontainers-backed integration tests, smoke tests, image builds,
+or full-stack MQTT/Kafka/Postgres verification.
+
+No-Docker V2 local smoke test:
+
+```bash
+./scripts/smoke-v2-local.sh
+```
+
+This release-style local smoke runs `scripts/test-fast.sh`, dry-runs the basic replay scenario,
+dry-runs the temperature-excursion simulator, and dry-runs replay of the simulator normal-journey
+fixture. It does not publish to MQTT, start backend services, require Keycloak, or replace
+Docker/Testcontainers verification. Use [docs/V2_SMOKE_TEST_REPORT.md](docs/V2_SMOKE_TEST_REPORT.md)
+to record smoke results.
+
+No-Docker local benchmark report:
+
+```bash
+./scripts/benchmark-v2-local.sh
+```
+
+This measures approximate local runtime for the fast lane, local smoke workflow, replay dry-run,
+simulator dry-run, simulator JSON generation, and console production build. Results are written to
+[docs/V2_PERFORMANCE_REPORT.md](docs/V2_PERFORMANCE_REPORT.md). These timings are local
+development evidence only and are not production throughput, Docker, or Testcontainers benchmarks.
+
+V2 release validation docs:
+
+- [docs/V2_RELEASE_CHECKLIST.md](docs/V2_RELEASE_CHECKLIST.md) tracks no-Docker validation, local
+  mock frontend checks, replay/simulator checks, RUL/model boundaries, analytics/copilot checks,
+  contracts, benchmark evidence, limitations, Docker status, and the final release decision.
+- [docs/V2_DOCKER_VERIFICATION_PLAN.md](docs/V2_DOCKER_VERIFICATION_PLAN.md) defines the separate
+  Docker/Testcontainers verification plan. Docker verification remains `NOT YET RUN` until those
+  commands are executed and recorded.
+
+For no-Docker console browser testing without Keycloak or backend services, run the frontend with
+the dev-only mock auth and mock API flags:
+
+```bash
+cd web/console
+VITE_AUTH_MODE=mock VITE_API_MODE=mock npm run dev
+```
+
+Mock auth/API are not the default and do not change backend authentication or backend behavior.
+For dynamic local-only mock data, add `VITE_MOCK_LIVE=true`; the console will show a
+`Live Mock Simulation` badge and periodically advance local frontend mock state without calling
+backend services or streaming from a real broker.
+In live mock mode, local approval can also drive a simulated corrective-action recovery loop from
+critical risk back to safe and resolve the local mock alert.
+See [docs/V2_LOCAL_DYNAMIC_MOCK_AUDIT.md](docs/V2_LOCAL_DYNAMIC_MOCK_AUDIT.md) for the boundary
+between frontend mock simulation and behavior that still requires Docker/full-stack verification.
 
 Full integration verification requires Docker/Testcontainers:
 

@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { acknowledgeAlert, fetchOpenAlerts, snoozeAlert } from '../api/client';
+import { acknowledgeAlert, fetchOpenAlerts, mockApiEnabled, snoozeAlert } from '../api/client';
+import { useState } from 'react';
 
 const pollIntervalMs = Number(import.meta.env.VITE_ALERTS_POLL_INTERVAL_MS ?? 5000);
 
 export function AlertsPage({ token }: { token: string }) {
   const queryClient = useQueryClient();
+  const [mockActionMessage, setMockActionMessage] = useState<string | null>(null);
   const alertsQuery = useQuery({
     queryKey: ['alerts', 'open'],
     queryFn: () => fetchOpenAlerts(token),
@@ -13,12 +15,22 @@ export function AlertsPage({ token }: { token: string }) {
 
   const acknowledgeMutation = useMutation({
     mutationFn: (alertId: string) => acknowledgeAlert(alertId, token),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['alerts', 'open'] })
+    onSuccess: () => {
+      if (mockApiEnabled) {
+        setMockActionMessage('Mock alert acknowledged.');
+      }
+      queryClient.invalidateQueries({ queryKey: ['alerts', 'open'] });
+    }
   });
 
   const snoozeMutation = useMutation({
     mutationFn: (alertId: string) => snoozeAlert(alertId, { reason: 'Operator snoozed from console' }, token),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['alerts', 'open'] })
+    onSuccess: () => {
+      if (mockApiEnabled) {
+        setMockActionMessage('Mock alert snoozed.');
+      }
+      queryClient.invalidateQueries({ queryKey: ['alerts', 'open'] });
+    }
   });
 
   const alerts = alertsQuery.data ?? [];
@@ -35,6 +47,7 @@ export function AlertsPage({ token }: { token: string }) {
 
       {alertsQuery.isLoading ? <div className="state-panel">Loading alerts...</div> : null}
       {alertsQuery.isError ? <div className="state-panel error">Could not load /api/bff/alerts/open.</div> : null}
+      {mockActionMessage ? <div className="state-panel success">{mockActionMessage}</div> : null}
       {!alertsQuery.isLoading && !alertsQuery.isError && alerts.length === 0 ? (
         <div className="state-panel">No active alerts.</div>
       ) : null}

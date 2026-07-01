@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { approveAgentDecision, fetchAgentDecisions, fetchAgentStatus, rejectAgentDecision } from '../api/client';
+import { approveAgentDecision, fetchAgentDecisions, fetchAgentStatus, mockApiEnabled, rejectAgentDecision } from '../api/client';
 import type { AgentApproval, AgentDecisionRecord } from '../api/types';
+import { useState } from 'react';
 
 const pollIntervalMs = Number(import.meta.env.VITE_AGENT_POLL_INTERVAL_MS ?? 5000);
 const decisionPageSize = Number(import.meta.env.VITE_AGENT_DECISION_PAGE_SIZE ?? 25);
@@ -41,8 +42,21 @@ function statusLabel(decision: AgentDecisionRecord): string {
   return decision.actionType || decision.outcome || 'Unknown';
 }
 
+function decisionExplanation(decision: AgentDecisionRecord): Record<string, unknown> {
+  return {
+    summary: decision.reason ?? 'No decision reason recorded',
+    source: decision.source ?? 'n/a',
+    outcome: decision.outcome,
+    confidence: decision.confidence,
+    humanApprovalRequired: decision.humanApprovalRequired,
+    proposedAction: decision.proposedAction ?? null,
+    guardrails: decision.guardrails ?? null
+  };
+}
+
 export function AgentDecisionsPage({ token }: { token: string }) {
   const queryClient = useQueryClient();
+  const [mockApprovalMessage, setMockApprovalMessage] = useState<string | null>(null);
   const statusQuery = useQuery({
     queryKey: ['agent', 'status'],
     queryFn: () => fetchAgentStatus(token),
@@ -56,12 +70,26 @@ export function AgentDecisionsPage({ token }: { token: string }) {
 
   const approveMutation = useMutation({
     mutationFn: (id: string) => approveAgentDecision(id, token),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['agent', 'status'] })
+    onSuccess: () => {
+      if (mockApiEnabled) {
+        setMockApprovalMessage('Mock approval approved and corrective action executed.');
+      }
+      queryClient.invalidateQueries({ queryKey: ['agent', 'status'] });
+      queryClient.invalidateQueries({ queryKey: ['agent', 'decisions'] });
+      queryClient.invalidateQueries({ queryKey: ['fleet'] });
+      queryClient.invalidateQueries({ queryKey: ['alerts', 'open'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics', 'summary'] });
+    }
   });
 
   const rejectMutation = useMutation({
     mutationFn: (id: string) => rejectAgentDecision(id, token),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['agent', 'status'] })
+    onSuccess: () => {
+      if (mockApiEnabled) {
+        setMockApprovalMessage('Mock approval rejected.');
+      }
+      queryClient.invalidateQueries({ queryKey: ['agent', 'status'] });
+    }
   });
 
   const approvals = normalizeApprovals(statusQuery.data?.pendingApprovals ?? []);
@@ -94,6 +122,7 @@ export function AgentDecisionsPage({ token }: { token: string }) {
                   <th>Reason</th>
                   <th>Outcome</th>
                   <th>HITL</th>
+                  <th>Explanation</th>
                 </tr>
               </thead>
               <tbody>
@@ -107,6 +136,12 @@ export function AgentDecisionsPage({ token }: { token: string }) {
                     <td>{decision.reason ?? 'n/a'}</td>
                     <td>{decision.outcome}</td>
                     <td>{decision.humanApprovalRequired ? 'Required' : 'No'}</td>
+                    <td>
+                      <details className="decision-explanation">
+                        <summary>Why</summary>
+                        <pre>{JSON.stringify(decisionExplanation(decision), null, 2)}</pre>
+                      </details>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -129,6 +164,7 @@ export function AgentDecisionsPage({ token }: { token: string }) {
 
         {statusQuery.isLoading ? <div className="state-panel">Loading pending approvals...</div> : null}
         {statusQuery.isError ? <div className="state-panel error">Could not load /api/bff/agent/status.</div> : null}
+        {mockApprovalMessage ? <div className="state-panel success">{mockApprovalMessage}</div> : null}
         {!statusQuery.isLoading && !statusQuery.isError && approvals.length === 0 ? (
           <div className="state-panel">No pending human approvals.</div>
         ) : null}
