@@ -492,6 +492,10 @@ Current repository status:
 - `web/console` includes a read-only Copilot page that submits operator questions and optional context
   IDs, then displays upstream answers, cited chunks/sources, context status, insufficient-context
   responses, and service errors.
+- `web/console` explicitly labels answers without citations/sources as ungrounded and unverified so
+  operators and presenters do not treat unsourced text as grounded RAG evidence.
+- `docs/V2_PRESENTATION_STORYLINE.md` documents the honest V2 demo narrative, including Copilot
+  grounding boundaries and recommended presentation wording.
 - Tests cover chunking, retrieval fallback, hybrid ranking, copilot trust boundary, and Docker-backed pgvector integration when Docker is available.
 - BFF tests cover copilot request/response pass-through, optional ontology context lookup, ontology
   unavailable behavior, and no answer substitution.
@@ -501,7 +505,8 @@ Missing components:
 - Richer document corpus and ingestion workflow.
 - Retrieval quality evaluation set.
 - Source freshness/versioning and admin re-index flow.
-- Better copilot answer validation, refusal behavior, and citation checks.
+- Better copilot answer validation, refusal behavior, and citation checks beyond the current
+  UI-level ungrounded-answer warning.
 - Explicit knowledge-service context contract if V2 wants ontology/business-rule metadata to influence
   copilot answers.
 - Richer operator workflow integration beyond the first read-only Copilot page.
@@ -515,8 +520,10 @@ Proposed implementation steps:
 4. Add copilot response checks for citations, insufficient context, and unsafe instructions.
 5. Add a structured context field to knowledge-service only after defining a safe prompt contract and
    tests for source boundaries.
-6. Expand the console copilot from the first read-only page into contextual side-panel workflows once API behavior is verified.
-7. Add timeout/circuit-breaker policy around LLM and embedding calls.
+6. Decide whether knowledge-service should refuse answers with no retrieved sources instead of only
+   surfacing the current console warning.
+7. Expand the console copilot from the first read-only page into contextual side-panel workflows once API behavior is verified.
+8. Add timeout/circuit-breaker policy around LLM and embedding calls.
 
 Services/files likely affected:
 

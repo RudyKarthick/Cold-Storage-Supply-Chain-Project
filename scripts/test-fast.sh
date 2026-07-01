@@ -34,10 +34,10 @@ python3 -m unittest discover -s deploy/simulator/tests
 
 section "Console component tests"
 cd "${ROOT_DIR}/web/console"
-if command -v npm >/dev/null 2>&1; then
-  npm run test:run
-elif [[ -x "${NVM_NODE}" ]]; then
+if [[ -x "${NVM_NODE}" ]]; then
   "${NVM_NODE}" ./node_modules/vitest/vitest.mjs run
+elif command -v npm >/dev/null 2>&1; then
+  npm run test:run
 else
   echo "npm was not found and fallback Node binary is unavailable: ${NVM_NODE}" >&2
   exit 1
@@ -45,11 +45,11 @@ fi
 
 section "Console TypeScript/Vite build"
 cd "${ROOT_DIR}/web/console"
-if command -v npm >/dev/null 2>&1; then
-  npm run build
-elif [[ -x "${NVM_NODE}" ]]; then
+if [[ -x "${NVM_NODE}" ]]; then
   "${NVM_NODE}" ./node_modules/typescript/bin/tsc -b
   "${NVM_NODE}" ./node_modules/vite/bin/vite.js build
+elif command -v npm >/dev/null 2>&1; then
+  npm run build
 else
   echo "npm was not found and fallback Node binary is unavailable: ${NVM_NODE}" >&2
   exit 1

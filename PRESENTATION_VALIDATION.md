@@ -4,6 +4,10 @@ Source checked: `/Users/rudykarthick/Downloads/Cold_Chain_Optimizer.pptx`
 
 Audit date: June 30, 2026
 
+V2 note: use [docs/V2_PRESENTATION_STORYLINE.md](docs/V2_PRESENTATION_STORYLINE.md) for the
+current V2 demo narrative, mock-mode boundaries, Copilot grounding guidance, and business/operator
+storyline. This file remains the v1.0 MVP claim-validation record.
+
 ## Supported Claims
 
 - "Working MVP" is supported if read as a local engineering MVP, not production.

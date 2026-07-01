@@ -18,6 +18,10 @@ function insufficientContext(answer: CopilotAnswer): string | null {
   return null;
 }
 
+function isUngrounded(answer: CopilotAnswer, citations: CopilotCitation[], insufficient: string | null): boolean {
+  return Boolean(answer.answer && citations.length === 0 && !insufficient);
+}
+
 function errorText(error: unknown): string {
   if (error instanceof ApiError) {
     return `Knowledge service request failed with status ${error.status}.`;
@@ -84,6 +88,7 @@ export function CopilotPage({ token }: { token: string }) {
   const answer = mutation.data;
   const citations = answer ? citationList(answer) : [];
   const insufficient = answer ? insufficientContext(answer) : null;
+  const ungrounded = answer ? isUngrounded(answer, citations, insufficient) : false;
   const canAsk = query.trim().length > 0 && !mutation.isPending;
 
   return (
@@ -147,6 +152,12 @@ export function CopilotPage({ token }: { token: string }) {
       {answer ? (
         <section className="copilot-answer">
           {insufficient ? <div className="state-panel">{insufficient}</div> : null}
+          {ungrounded ? (
+            <div className="state-panel warning">
+              No sources returned by knowledge-service. Treat this answer as unverified and do not
+              present it as grounded RAG evidence.
+            </div>
+          ) : null}
           {answer.contextEnrichment ? (
             <div className="copilot-response">
               <div className="analytics-panel-heading">
@@ -172,7 +183,12 @@ export function CopilotPage({ token }: { token: string }) {
           ) : null}
           {answer.answer ? (
             <div className="copilot-response">
-              <h3>Answer</h3>
+              <div className="analytics-panel-heading">
+                <h3>Answer</h3>
+                <span className="status-pill">
+                  {insufficient ? 'Insufficient context' : ungrounded ? 'Ungrounded' : 'Grounded'}
+                </span>
+              </div>
               <p>{answer.answer}</p>
             </div>
           ) : null}

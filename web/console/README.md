@@ -56,6 +56,9 @@ decision ledger records customer/lane/facility metadata.
 The Copilot page is a V2 foundation view. It sends operator questions to the BFF, which proxies the
 existing `knowledge-service` copilot endpoint. The console displays upstream answers, citations, and
 insufficient-context/error states; it does not generate local answers or add new LLM behavior.
+If knowledge-service returns an answer without citations/sources, the console labels it as
+`Ungrounded` and shows an explicit warning that the answer is unverified and should not be presented
+as grounded RAG evidence.
 Operators can optionally enter container, customer, lane, facility, warehouse, and SLA policy IDs.
 The BFF looks up available ontology/business-rule metadata and the page displays whether context was
 available, partially available, unavailable, not provided, or not supported yet. The current
@@ -206,6 +209,7 @@ Current coverage checks:
 
 - Analytics summary cards and ontology enrichment status labels.
 - Copilot question input, optional context fields, and context enrichment status.
+- Copilot ungrounded-answer warning when the upstream response has no citations/sources.
 - Agent Decision Center empty state, table rendering, and expandable `Why` detail panel.
 - Mock auth mode and unchanged default Keycloak auth path.
 - Mock API mode, unchanged default real BFF fetch path, and representative mock page rendering.

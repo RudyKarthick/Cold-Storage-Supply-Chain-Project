@@ -94,4 +94,23 @@ describe('CopilotPage', () => {
     expect(screen.getByText('Insufficient context returned by knowledge-service.')).toBeInTheDocument();
     expect(screen.getByText('Ontology service unavailable.')).toBeInTheDocument();
   });
+
+  it('labels answers without sources as ungrounded', async () => {
+    mockedAskCopilot.mockResolvedValue({
+      answer: 'This answer was returned without repository citations.',
+      citations: []
+    });
+    const user = userEvent.setup();
+
+    renderWithQueryClient(<CopilotPage token="test-token" />);
+
+    await user.type(screen.getByLabelText('Question'), 'Why is this container critical?');
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+
+    expect(await screen.findByText('Ungrounded')).toBeInTheDocument();
+    expect(
+      screen.getByText(/No sources returned by knowledge-service. Treat this answer as unverified/)
+    ).toBeInTheDocument();
+    expect(screen.getByText('No sources returned.')).toBeInTheDocument();
+  });
 });

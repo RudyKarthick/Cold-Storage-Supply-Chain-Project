@@ -488,6 +488,12 @@ pre {
   color: #394657;
 }
 
+.state-panel.warning {
+  border-color: #f2c94c;
+  background: #fffbeb;
+  color: #7a4f01;
+}
+
 .decision-table-wrap {
   overflow: auto;
   border: 1px solid #d8dee6;

@@ -40,6 +40,8 @@
 - Generated local benchmark report at `docs/V2_PERFORMANCE_REPORT.md`.
 - V2 release checklist at `docs/V2_RELEASE_CHECKLIST.md`.
 - Docker/Testcontainers verification plan at `docs/V2_DOCKER_VERIFICATION_PLAN.md`.
+- V2 presentation/demo storyline at `docs/V2_PRESENTATION_STORYLINE.md`, including honest wording
+  for mock modes, analytics limitations, Copilot grounding, and production-readiness boundaries.
 
 ### Changed
 
@@ -72,6 +74,10 @@
 - Documented the V2 local smoke workflow as no-Docker validation that does not replace Docker/Testcontainers verification.
 - Documented local benchmark results as no-Docker developer workflow evidence, not production or Docker/Testcontainers performance.
 - Documented Docker/Testcontainers verification as `NOT YET RUN` until the Docker plan is executed and recorded.
+- Updated the Copilot page to visibly label upstream answers without citations/sources as
+  ungrounded and unverified instead of implying grounded RAG evidence.
+- Updated `scripts/test-fast.sh` to prefer the known-good NVM Node binary when present, avoiding the
+  local Homebrew Node/ICU failure during console tests and builds.
 
 ## v1.0-mvp - 2026-06-30
 

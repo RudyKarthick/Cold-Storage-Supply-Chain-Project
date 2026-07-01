@@ -81,6 +81,9 @@ V2 release validation docs:
 - [docs/V2_DOCKER_VERIFICATION_PLAN.md](docs/V2_DOCKER_VERIFICATION_PLAN.md) defines the separate
   Docker/Testcontainers verification plan. Docker verification remains `NOT YET RUN` until those
   commands are executed and recorded.
+- [docs/V2_PRESENTATION_STORYLINE.md](docs/V2_PRESENTATION_STORYLINE.md) provides the recommended
+  V2 demo/presentation narrative and explicit wording boundaries for mock modes, Copilot grounding,
+  analytics limitations, and production-readiness claims.
 
 For no-Docker console browser testing without Keycloak or backend services, run the frontend with
 the dev-only mock auth and mock API flags:
@@ -98,6 +101,10 @@ In live mock mode, local approval can also drive a simulated corrective-action r
 critical risk back to safe and resolve the local mock alert.
 See [docs/V2_LOCAL_DYNAMIC_MOCK_AUDIT.md](docs/V2_LOCAL_DYNAMIC_MOCK_AUDIT.md) for the boundary
 between frontend mock simulation and behavior that still requires Docker/full-stack verification.
+
+The Copilot UI displays upstream answers as returned by the BFF/knowledge-service. Answers without
+citations or sources are explicitly labeled ungrounded/unverified and should not be presented as
+grounded RAG evidence.
 
 Full integration verification requires Docker/Testcontainers:
 
