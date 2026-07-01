@@ -11,6 +11,8 @@ This plan is for full-stack Docker/Testcontainers verification after no-Docker v
 - Ports used by the compose stack are available locally.
 - `deploy/.env.example` exists and is suitable for local verification.
 - Enough CPU and memory are available for the local stack.
+- Host port `5001` is available for the MLflow browser UI. The Docker-internal MLflow URL remains
+  `http://mlflow:5000`.
 
 ## Disk-Space Warning
 
@@ -60,6 +62,8 @@ Expected result:
 
 - Containers start without immediate restart loops.
 - Infrastructure services become healthy or ready according to their compose configuration.
+- MLflow UI is reachable from the host at `http://localhost:5001`.
+- Services inside Docker still use `http://mlflow:5000`.
 
 Check status:
 

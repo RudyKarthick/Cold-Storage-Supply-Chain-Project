@@ -43,6 +43,7 @@
 
 ### Changed
 
+- Changed the Docker Compose MLflow host/browser port default to `5001:5000` to avoid macOS host port `5000` conflicts while preserving the internal Docker URL `http://mlflow:5000`.
 - Updated V2 planning and service documentation to mark read-only decision browsing as implemented and keep audit-lineage/detail work scoped as follow-up.
 - Updated incident replay documentation to distinguish the implemented local runner from deferred replay lineage, UI, and Docker smoke proof.
 - Linked incident replay documentation to the simulator for generated telemetry datasets.
