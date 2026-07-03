@@ -92,6 +92,7 @@
 
 ### Changed
 
+- Tightened Copilot mock-mode correctness so no-ID and invalid-ID requests no longer receive fake full context, READY grounding, or default fixture evidence; mock coverage, missing context, grounding, and Operational Brief evidence now reflect only supplied and resolved local fixture IDs.
 - Updated V3 architecture, implementation plan, and feature matrix documentation to reference the Phase 2A domain model and keep knowledge-graph work scoped as read-only planning before implementation.
 - Updated V3 planning documentation to keep Phase 2B fixtures outside runtime service resources until a future read-only loader and validation boundary are designed.
 - Updated V3 planning documentation to recommend ontology-service plus validated in-memory YAML loading as the first graph-query implementation path, while deferring Neo4j or another production graph database until justified.

@@ -45,6 +45,7 @@ describe('api client mode selection', () => {
       fetchAnalyticsSummary,
       fetchFleet,
       fetchOpenAlerts,
+      fetchV3ShipmentContext,
       inferV3Prediction,
       mockApiEnabled,
       setKillSwitch
@@ -58,6 +59,7 @@ describe('api client mode selection', () => {
     const status = await fetchAgentStatus('mock-token');
     const copilot = await askCopilot({ query: 'What should I inspect?' }, 'mock-token');
     const prediction = await inferV3Prediction({ features: { temperature_rolling_mean_c: 5.5 } }, 'mock-token');
+    const shipment = await fetchV3ShipmentContext('shp-pharma-001', 'mock-token');
 
     expect(mockApiEnabled).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -67,9 +69,23 @@ describe('api client mode selection', () => {
     expect(analytics.totalDecisions).toBe(2);
     expect(status.killSwitchEnabled).toBe(true);
     expect(copilot.answer).toContain('What should I inspect?');
+    expect(copilot.coverageScore).toBeLessThanOrEqual(0.25);
+    expect(copilot.groundingReadiness).toBe('NOT_READY');
+    expect(copilot.citations).toEqual([]);
+    expect(copilot.missingContext).toContain('Missing shipmentId');
+    expect(shipment.data.shipmentId).toBe('shp-pharma-001');
     expect(prediction.predictionTargets.temperature_excursion_probability.explanation.topSignals[0].feature).toBe(
       'temperature_rolling_mean_c'
     );
     expect(prediction.warning).toContain('Baseline synthetic reference inference only');
+  });
+
+  it('does not fall back to default V3 fixture data for unknown mock IDs', async () => {
+    vi.stubEnv('VITE_API_MODE', 'mock');
+    const { fetchV3ShipmentContext } = await import('./client');
+
+    await expect(fetchV3ShipmentContext('bad-shipment-id', 'mock-token')).rejects.toMatchObject({
+      status: 404
+    });
   });
 });

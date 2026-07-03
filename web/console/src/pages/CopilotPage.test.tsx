@@ -292,6 +292,67 @@ describe('CopilotPage', () => {
     expect(screen.getByText('No sources returned.')).toBeInTheDocument();
   });
 
+  it('renders low-coverage mock context honestly when no operational IDs resolve', async () => {
+    mockedAskCopilot.mockResolvedValue({
+      answer: 'Mock answer without resolved operational context.',
+      citations: [],
+      contextEnrichment: {
+        status: 'NOT_PROVIDED',
+        metadataStatus: 'NOT_PROVIDED',
+        requestedLookups: 0,
+        availableLookups: 0,
+        metadata: {},
+        limitation: 'Mock API mode did not resolve usable operational context for this request.'
+      },
+      detectedIntent: 'GENERAL_KNOWLEDGE',
+      coverageScore: 0.15,
+      missingContext: ['Missing shipmentId', 'Missing customerId', 'Missing incidentId', 'Missing replayRunId'],
+      groundingReadiness: 'NOT_READY',
+      fixtureMetadata: {
+        fixtureBacked: false,
+        productionData: false,
+        sources: [],
+        warning: 'No valid fixture-backed operational context was resolved for this mock request.'
+      },
+      contextWarnings: ['Mock operational context was not requested or did not resolve to known fixture IDs.'],
+      contextBundleSummary: {
+        domain: {
+          status: 'NOT_REQUESTED',
+          fixtureBacked: false,
+          productionData: false,
+          missingContext: ['Missing shipmentId'],
+          warnings: ['No valid mock domain context was resolved.']
+        }
+      },
+      operationalBriefAvailable: false,
+      operationalBrief: {
+        situationSummary: {
+          title: 'Situation Summary',
+          status: 'NOT_REQUESTED',
+          summary: 'No operational IDs were requested, so only a generic mock answer is available.',
+          evidence: []
+        },
+        missingContext: ['Missing shipmentId', 'Missing customerId', 'Missing incidentId', 'Missing replayRunId'],
+        limitations: ['Operational brief is limited because required mock context was not resolved.']
+      },
+      operationalBriefEvidence: [],
+      operationalBriefLimitations: ['Operational brief is limited because required mock context was not resolved.']
+    });
+    const user = userEvent.setup();
+
+    renderWithQueryClient(<CopilotPage token="test-token" />);
+
+    await user.type(screen.getByLabelText('Question'), 'What should I inspect?');
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+
+    expect(await screen.findByText('Ungrounded')).toBeInTheDocument();
+    expect(screen.getByText('15%')).toBeInTheDocument();
+    expect(screen.getAllByText('Not requested').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Missing shipmentId/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/No valid fixture-backed operational context was resolved/).length).toBeGreaterThan(0);
+    expect(screen.getByText('No operational brief evidence references were returned.')).toBeInTheDocument();
+  });
+
   it('retrieves fixture-backed V3 domain context when IDs are provided', async () => {
     mockedAskCopilot.mockResolvedValue({
       answer: 'Use the cold-chain response playbook.',

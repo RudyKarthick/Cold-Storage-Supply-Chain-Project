@@ -5,6 +5,7 @@ import type {
   AlertView,
   ContainerDetailView,
   CopilotAnswer,
+  CopilotAskRequest,
   FleetView,
   V3DigitalTwinLaneResponse,
   V3DigitalTwinReplaySnapshotResponse,
@@ -1045,31 +1046,124 @@ export function rejectMockDecision(decisionId: string): { decisionId: string; st
   return { decisionId, status: 'REJECTED' };
 }
 
-export function mockCopilotAnswer(query: string): CopilotAnswer {
+const mockCopilotValidIds = {
+  shipmentId: 'shp-pharma-001',
+  customerId: 'cust-biscayne-pharma',
+  incidentId: 'inc-hurricane-pharma-001',
+  replayRunId: 'replay-v3-hurricane-pharma-001'
+};
+
+function supplied(value: string | undefined): boolean {
+  return Boolean(value && value.trim().length > 0);
+}
+
+function resolved(value: string | undefined, expected: string): boolean {
+  return supplied(value) && value === expected;
+}
+
+function missingCopilotContext(request: CopilotAskRequest): string[] {
+  const missing: string[] = [];
+  for (const [field, expected] of Object.entries(mockCopilotValidIds)) {
+    const value = request[field as keyof typeof mockCopilotValidIds];
+    if (!supplied(value)) {
+      missing.push(`Missing ${field}`);
+    } else if (value !== expected) {
+      missing.push(`${field.replace('Id', '')[0].toUpperCase()}${field.replace('Id', '').slice(1)} not found: ${value}`);
+    }
+  }
+  return missing;
+}
+
+function copilotCoverageScore(request: CopilotAskRequest, unresolvedCount: number): number {
+  const requested = Object.keys(mockCopilotValidIds).filter((field) =>
+    supplied(request[field as keyof typeof mockCopilotValidIds])
+  ).length;
+  const resolvedCount = Object.entries(mockCopilotValidIds).filter(([field, expected]) =>
+    resolved(request[field as keyof typeof mockCopilotValidIds], expected)
+  ).length;
+
+  if (unresolvedCount > 0) {
+    return resolvedCount > 0 ? 0.2 : 0.1;
+  }
+  if (resolvedCount === 4) {
+    return 0.95;
+  }
+  if (resolvedCount === 1 && supplied(request.shipmentId)) {
+    return 0.6;
+  }
+  if (resolvedCount > 0) {
+    return 0.45 + resolvedCount * 0.1;
+  }
+  return requested === 0 ? 0.15 : 0.1;
+}
+
+function contextSectionStatus(requested: boolean, isResolved: boolean): string {
+  if (!requested) {
+    return 'NOT_REQUESTED';
+  }
+  return isResolved ? 'AVAILABLE' : 'NOT_RESOLVED';
+}
+
+export function mockCopilotAnswer(request: CopilotAskRequest | string): CopilotAnswer {
+  const requestBody: CopilotAskRequest = typeof request === 'string' ? { query: request } : request;
+  const query = requestBody.query;
+  const shipmentResolved = resolved(requestBody.shipmentId, mockCopilotValidIds.shipmentId);
+  const customerResolved = resolved(requestBody.customerId, mockCopilotValidIds.customerId);
+  const incidentResolved = resolved(requestBody.incidentId, mockCopilotValidIds.incidentId);
+  const replayResolved = resolved(requestBody.replayRunId, mockCopilotValidIds.replayRunId);
+  const missingContext = missingCopilotContext(requestBody);
+  const unresolvedCount = missingContext.filter((item) => item.includes('not found')).length;
+  const resolvedCount = [shipmentResolved, customerResolved, incidentResolved, replayResolved].filter(Boolean).length;
+  const hasRequestedContext = Object.keys(mockCopilotValidIds).some((field) =>
+    supplied(requestBody[field as keyof typeof mockCopilotValidIds])
+  );
+  const hasInvalidContext = unresolvedCount > 0;
+  const hasUsefulContext = resolvedCount > 0 && !hasInvalidContext;
+  const fullContext = resolvedCount === 4 && !hasInvalidContext;
+  const citations = hasUsefulContext
+    ? [
+        {
+          sourceId: 'mock-runbook',
+          citation: 'mock-runbook.md#local-dev',
+          text: 'Representative local-development citation.',
+          score: 0.99
+        }
+      ]
+    : [];
+  const evidence = [
+    shipmentResolved ? { section: 'domain', label: 'shipmentId', value: mockCopilotValidIds.shipmentId } : null,
+    customerResolved ? { section: 'domain', label: 'customerId', value: mockCopilotValidIds.customerId } : null,
+    incidentResolved ? { section: 'replay', label: 'incidentId', value: mockCopilotValidIds.incidentId } : null,
+    replayResolved ? { section: 'replay', label: 'replayRunId', value: mockCopilotValidIds.replayRunId } : null
+  ].filter((item): item is { section: string; label: string; value: string } => item !== null);
+  const evidenceStrings = evidence.map((item) => `${item.label}:${item.value}`);
+  const briefAvailable = fullContext || shipmentResolved;
+  const groundingReadiness = fullContext ? 'READY' : hasUsefulContext ? 'PARTIAL' : 'NOT_READY';
   const liveContext = mockLiveTick > 0
     ? ` Live mock simulation is active at tick ${mockLiveTick}; this is local mock context, not real RAG retrieval.`
     : '';
   return {
     answer: `Mock copilot response for: ${query}.${liveContext}`,
-    citations: [
-      {
-        sourceId: 'mock-runbook',
-        citation: 'mock-runbook.md#local-dev',
-        text: 'Representative local-development citation.',
-        score: 0.99
-      }
-    ],
+    citations,
     contextEnrichment: {
-      status: 'AVAILABLE',
-      metadataStatus: 'AVAILABLE',
-      requestedLookups: 2,
-      availableLookups: 2,
+      status: fullContext ? 'AVAILABLE' : hasUsefulContext ? 'PARTIAL' : hasRequestedContext ? 'UNAVAILABLE' : 'NOT_PROVIDED',
+      metadataStatus: fullContext ? 'AVAILABLE' : hasUsefulContext ? 'PARTIAL' : hasRequestedContext ? 'UNAVAILABLE' : 'NOT_PROVIDED',
+      requestedLookups: Object.keys(mockCopilotValidIds).filter((field) =>
+        supplied(requestBody[field as keyof typeof mockCopilotValidIds])
+      ).length,
+      availableLookups: resolvedCount,
       metadata: {
         mock: true,
         knowledge: { status: 'AVAILABLE' },
-        domain: { status: 'AVAILABLE', fixtureBacked: true, productionData: false }
+        domain: {
+          status: fullContext ? 'AVAILABLE' : hasUsefulContext ? 'PARTIAL' : 'NOT_RESOLVED',
+          fixtureBacked: hasUsefulContext,
+          productionData: false
+        }
       },
-      limitation: 'Mock API mode returns representative operational context without calling backend services.'
+      limitation: hasUsefulContext
+        ? 'Mock API mode returns only context that resolved against known local fixture IDs.'
+        : 'Mock API mode did not resolve usable operational context for this request.'
     },
     detectedIntent: query.toLowerCase().includes('shipment') ? 'SHIPMENT_INQUIRY' : 'GENERAL_KNOWLEDGE',
     contextBundleSummary: {
@@ -1081,11 +1175,13 @@ export function mockCopilotAnswer(query: string): CopilotAnswer {
         warnings: []
       },
       domain: {
-        status: 'AVAILABLE',
-        fixtureBacked: true,
+        status: contextSectionStatus(hasRequestedContext, hasUsefulContext),
+        fixtureBacked: hasUsefulContext,
         productionData: false,
-        missingContext: [],
-        warnings: ['Mock operational context is fixture-backed local-dev data only.']
+        missingContext,
+        warnings: hasUsefulContext
+          ? ['Mock operational context is fixture-backed local-dev data only.']
+          : ['No valid mock domain context was resolved.']
       },
       prediction: {
         status: 'NOT_REQUESTED',
@@ -1123,76 +1219,90 @@ export function mockCopilotAnswer(query: string): CopilotAnswer {
       },
       assembledAt: new Date().toISOString()
     },
-    coverageScore: 1,
-    missingContext: [],
-    groundingReadiness: 'READY',
+    coverageScore: copilotCoverageScore(requestBody, unresolvedCount),
+    missingContext,
+    groundingReadiness,
     fixtureMetadata: {
-      fixtureBacked: true,
+      fixtureBacked: hasUsefulContext,
       productionData: false,
-      sources: ['mock-api'],
-      warning: 'Mock operational context is fixture-backed local-dev data only; it is not production customer data.'
+      sources: hasUsefulContext ? ['mock-api'] : [],
+      warning: hasUsefulContext
+        ? 'Mock operational context is fixture-backed local-dev data only; it is not production customer data.'
+        : 'No valid fixture-backed operational context was resolved for this mock request.'
     },
-    contextWarnings: ['Mock operational context is fixture-backed local-dev data only.'],
-    operationalBriefAvailable: true,
+    contextWarnings: hasUsefulContext
+      ? ['Mock operational context is fixture-backed local-dev data only.']
+      : ['Mock operational context was not requested or did not resolve to known fixture IDs.'],
+    operationalBriefAvailable: briefAvailable,
     operationalBrief: {
       situationSummary: {
         title: 'Situation Summary',
-        status: 'AVAILABLE',
-        summary:
-          'Mock API mode assembled a deterministic local operational brief from fixture-backed context.',
-        evidence: ['shipmentId:shp-pharma-001', 'customerId:cust-biscayne-pharma']
+        status: briefAvailable ? 'AVAILABLE' : hasRequestedContext ? 'NOT_RESOLVED' : 'NOT_REQUESTED',
+        summary: briefAvailable
+          ? 'Mock API mode assembled a deterministic local operational brief from resolved fixture-backed context.'
+          : hasRequestedContext
+            ? 'Requested mock operational IDs did not resolve, so the operational brief is unavailable.'
+            : 'No operational IDs were requested, so only a generic mock answer is available.',
+        evidence: evidenceStrings
       },
       riskPredictionSummary: {
         title: 'Risk / Prediction Summary',
-        status: 'LIMITED',
-        summary:
-          'No live prediction service is called in mock API mode; representative risk context is shown for UI testing.',
-        evidence: ['predictionType:temperature_excursion_probability']
+        status: shipmentResolved ? 'PARTIAL' : contextSectionStatus(supplied(requestBody.shipmentId), false),
+        summary: shipmentResolved
+          ? 'Prediction context is partial in mock API mode and is not generated by a live prediction service.'
+          : 'Prediction context was not available because shipment context was not resolved.',
+        evidence: shipmentResolved ? ['predictionType:temperature_excursion_probability'] : []
       },
       decisionAdvisorySummary: {
         title: 'Decision / Advisory Summary',
-        status: 'AVAILABLE',
-        summary:
-          'Mock advisory context remains read-only and does not change backend decisions.',
-        evidence: ['recommendationId:twin-rec-pharma-facility-handoff']
+        status: shipmentResolved ? 'PARTIAL' : 'NOT_REQUESTED',
+        summary: shipmentResolved
+          ? 'Mock advisory context remains read-only and does not change backend decisions.'
+          : 'No advisory context was requested or resolved for this mock request.',
+        evidence: shipmentResolved ? ['recommendationId:twin-rec-pharma-facility-handoff'] : []
       },
       digitalTwinSummary: {
         title: 'Digital Twin Summary',
-        status: 'AVAILABLE',
-        summary:
-          'Mock Digital Twin context is fixture-backed reference data for local UI testing.',
-        evidence: ['replaySnapshotId:twin-replay-snapshot-pharma-001']
+        status: shipmentResolved ? 'PARTIAL' : 'NOT_REQUESTED',
+        summary: shipmentResolved
+          ? 'Mock Digital Twin context is fixture-backed reference data for local UI testing.'
+          : 'Digital Twin context was not requested or resolved for this mock request.',
+        evidence: shipmentResolved ? ['replaySnapshotId:twin-replay-snapshot-pharma-001'] : []
       },
       replayIncidentSummary: {
         title: 'Replay / Incident Summary',
-        status: 'AVAILABLE',
-        summary:
-          'Mock replay-linked incident context is available as local reference data.',
-        evidence: ['incidentId:inc-hurricane-pharma-001', 'replayRunId:replay-v3-hurricane-pharma-001']
+        status: incidentResolved || replayResolved
+          ? 'AVAILABLE'
+          : contextSectionStatus(supplied(requestBody.incidentId) || supplied(requestBody.replayRunId), false),
+        summary: incidentResolved || replayResolved
+          ? 'Mock replay-linked incident context is available as local reference data.'
+          : 'Replay or incident context was not requested or did not resolve.',
+        evidence: [
+          incidentResolved ? `incidentId:${mockCopilotValidIds.incidentId}` : null,
+          replayResolved ? `replayRunId:${mockCopilotValidIds.replayRunId}` : null
+        ].filter((item): item is string => item !== null)
       },
-      missingContext: [],
+      missingContext,
       operatorReviewNotes: [
         'Knowledge-service citations still determine whether the Copilot answer is grounded.',
         'Fixture-backed context is reference data only and must not be presented as production customer data.'
       ],
       limitations: [
         'Deterministic template-based operational brief only; no LLM generation or prompt orchestration is used.',
-        'The brief does not change the knowledge-service answer and does not make uncited answers grounded.'
+        'The brief does not change the knowledge-service answer and does not make uncited answers grounded.',
+        ...(!briefAvailable ? ['Operational brief is limited because required mock context was not resolved.'] : [])
       ]
     },
     operationalBriefWarnings: [
-      'Mock operational brief uses fixture-backed local-dev data only; it is not production customer data.'
+      briefAvailable
+        ? 'Mock operational brief uses fixture-backed local-dev data only; it is not production customer data.'
+        : 'Mock operational brief is unavailable or partial because requested context was missing or unresolved.'
     ],
-    operationalBriefEvidence: [
-      { section: 'domain', label: 'shipmentId', value: 'shp-pharma-001' },
-      { section: 'domain', label: 'customerId', value: 'cust-biscayne-pharma' },
-      { section: 'prediction', label: 'predictionType', value: 'temperature_excursion_probability' },
-      { section: 'digitalTwin', label: 'replaySnapshotId', value: 'twin-replay-snapshot-pharma-001' },
-      { section: 'replay', label: 'replayRunId', value: 'replay-v3-hurricane-pharma-001' }
-    ],
+    operationalBriefEvidence: evidence,
     operationalBriefLimitations: [
       'Deterministic template-based operational brief only; no LLM generation or prompt orchestration is used.',
-      'The brief does not change the knowledge-service answer and does not make uncited answers grounded.'
+      'The brief does not change the knowledge-service answer and does not make uncited answers grounded.',
+      ...(!briefAvailable ? ['Operational brief is limited because required mock context was not resolved.'] : [])
     ]
   };
 }

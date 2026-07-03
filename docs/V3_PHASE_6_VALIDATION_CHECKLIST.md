@@ -20,6 +20,9 @@ This checklist validates that Phase 6 is complete without introducing new produc
 | Fixture metadata propagation | Fixture-backed and production-data metadata are preserved in response and UI | Complete |
 | Operational Brief generation | Brief is deterministic, template/rule-based, evidence-linked, and read-only | Complete |
 | Grounded/Ungrounded preservation | Uncited knowledge-service answers remain labeled `Ungrounded` | Complete |
+| Mock no-ID behavior | No operational IDs results in low coverage, missing context, no evidence chips, and ungrounded/limited state | Complete |
+| Mock invalid-ID behavior | Unknown fixture IDs return unresolved/not-found state and never fall back to default fixture data | Complete |
+| Mock partial-context behavior | Shipment-only context shows partial coverage and explicitly lists missing customer, incident, and replay context | Complete |
 
 ## Boundary Checklist
 
@@ -59,6 +62,9 @@ When running the console locally, verify:
 - Fixture/non-production warnings remain visible.
 - Answers without citations remain labeled `Ungrounded`.
 - The brief appears as operational context, not as the Copilot answer.
+- No-ID mock Copilot requests show low coverage and missing context.
+- Bad-ID mock Copilot requests show unresolved/not-found state instead of default fixture-backed context.
+- Operational Brief evidence chips appear only for resolved context IDs.
 
 ## Known Limitations
 

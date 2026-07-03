@@ -143,7 +143,7 @@ export function fetchAnalyticsSummary(token: string): Promise<AnalyticsSummary> 
 
 export function askCopilot(requestBody: CopilotAskRequest, token: string): Promise<CopilotAnswer> {
   if (mockApiEnabled) {
-    return Promise.resolve(mockCopilotAnswer(requestBody.query));
+    return Promise.resolve(mockCopilotAnswer(requestBody));
   }
   return request<CopilotAnswer>('/api/bff/copilot/ask', token, {
     method: 'POST',
@@ -182,6 +182,9 @@ export function rejectAgentDecision(decisionId: string, token: string): Promise<
 
 export function fetchV3ShipmentContext(shipmentId: string, token: string): Promise<V3ShipmentContextResponse> {
   if (mockApiEnabled) {
+    if (shipmentId !== mockV3ShipmentContext.data.shipmentId) {
+      return Promise.reject(new ApiError(`Mock shipment not found: ${shipmentId}`, 404));
+    }
     return Promise.resolve(mockV3ShipmentContext);
   }
   return request<V3ShipmentContextResponse>(
@@ -192,6 +195,9 @@ export function fetchV3ShipmentContext(shipmentId: string, token: string): Promi
 
 export function fetchV3CustomerImpact(customerId: string, token: string): Promise<V3CustomerImpactResponse> {
   if (mockApiEnabled) {
+    if (customerId !== mockV3CustomerImpact.data.customerId) {
+      return Promise.reject(new ApiError(`Mock customer not found: ${customerId}`, 404));
+    }
     return Promise.resolve(mockV3CustomerImpact);
   }
   return request<V3CustomerImpactResponse>(
@@ -202,6 +208,9 @@ export function fetchV3CustomerImpact(customerId: string, token: string): Promis
 
 export function fetchV3IncidentTimeline(incidentId: string, token: string): Promise<V3IncidentTimelineResponse> {
   if (mockApiEnabled) {
+    if (incidentId !== mockV3IncidentTimeline.data.incidentId) {
+      return Promise.reject(new ApiError(`Mock incident not found: ${incidentId}`, 404));
+    }
     return Promise.resolve(mockV3IncidentTimeline);
   }
   return request<V3IncidentTimelineResponse>(
@@ -215,6 +224,9 @@ export function fetchV3ReplayLinkedIncidentContext(
   token: string
 ): Promise<V3ReplayLinkedIncidentContextResponse> {
   if (mockApiEnabled) {
+    if (replayRunId !== mockV3ReplayLinkedIncidentContext.data.replayRunId) {
+      return Promise.reject(new ApiError(`Mock replay run not found: ${replayRunId}`, 404));
+    }
     return Promise.resolve(mockV3ReplayLinkedIncidentContext);
   }
   return request<V3ReplayLinkedIncidentContextResponse>(

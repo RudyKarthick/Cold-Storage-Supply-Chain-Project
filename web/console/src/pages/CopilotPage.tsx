@@ -69,6 +69,16 @@ function statusLabel(status: string | undefined): string {
       return 'Partially included';
     case 'UNAVAILABLE':
       return 'Unavailable';
+    case 'NOT_REQUESTED':
+      return 'Not requested';
+    case 'NOT_RESOLVED':
+      return 'Not resolved';
+    case 'LIMITED':
+      return 'Partial';
+    case 'READY':
+      return 'Available';
+    case 'NOT_READY':
+      return 'Not resolved';
     default:
       return status ? status.toLowerCase().replaceAll('_', ' ') : 'Unknown';
   }
@@ -438,7 +448,7 @@ function OperationalBriefPanel({ answer }: { answer: CopilotAnswer }) {
       <div className="analytics-panel-heading">
         <h3>Operational Brief</h3>
         <span className="status-pill">
-          {answer.operationalBriefAvailable ? 'Available' : 'Limited'}
+          {answer.operationalBriefAvailable ? 'Available' : 'Partial'}
         </span>
       </div>
       <p className="muted">

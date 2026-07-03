@@ -52,6 +52,17 @@ The existing knowledge-service answer remains unchanged. The BFF still forwards 
 
 An answer without knowledge-service citations remains labeled `Ungrounded`, even if the Operational Brief contains useful context. The brief is displayed as structured operational context, not as grounded answer evidence.
 
+## Mock-Mode Correctness
+
+Console mock mode must behave like a constrained local simulation, not a perfect back end:
+
+- No supplied V3 domain IDs produces low coverage, missing-context entries, no operational evidence chips, and an ungrounded answer when no mock citations are returned.
+- Unknown IDs produce unresolved/not-found state instead of falling back to default fixture data.
+- Shipment-only context is partial and must list missing customer, incident, and replay context.
+- Full valid fixture IDs may show high coverage, but still carry fixture-backed/non-production warnings.
+- Operational Brief evidence is emitted only for IDs that were actually supplied and resolved.
+- `Not requested`, `Not resolved`, `Partial`, and `Available` labels are preferred over ambiguous `LIMITED` wording in the UI.
+
 ## Safety Boundaries
 
 - Read-only only.
