@@ -57,5 +57,15 @@
     "rulPrediction": true,
     "riskTransition": ["WARNING", "CRITICAL"],
     "agentDecision": true
-  }
+  },
+  "advisoryComparisons": [
+    {
+      "historicalDecision": "WARN_OPERATOR",
+      "currentAdvisoryRecommendation": "NOTIFY_OPERATOR",
+      "difference": "current advisory recommendation is more explicit about operator notification but remains non-executing",
+      "confidence": 0.82,
+      "policyFactors": ["temperature excursion", "commodity sensitivity", "operator review"],
+      "explanation": "Replay comparison is advisory-only metadata. It does not correct, overwrite, or execute historical decisions."
+    }
+  ]
 }

@@ -1,0 +1,11 @@
+customers:
+  - customerId: cust-duplicate
+    name: Duplicate One
+    priority: HIGH
+    segment: TEST
+    defaultSlaPolicyId: sla-test
+  - customerId: cust-duplicate
+    name: Duplicate Two
+    priority: STANDARD
+    segment: TEST
+    defaultSlaPolicyId: sla-test

@@ -1,0 +1,5 @@
+carriers:
+  - carrierId: car-test
+    name: Test Carrier
+    mode: TRUCK
+    serviceRegion: Test

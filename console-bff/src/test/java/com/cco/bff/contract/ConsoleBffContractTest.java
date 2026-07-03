@@ -201,7 +201,13 @@ class ConsoleBffContractTest {
         assertObjectFields(response.path("contextEnrichment"), contract.path("contextEnrichment").path("objectFields"));
         assertThat(response.path("answer").asText()).isEqualTo("Use the cited SOP.");
         assertThat(response.path("futureKnowledgeField").asText()).isEqualTo("allowed");
-        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("NOT_SUPPORTED_YET");
+        assertThat(response.path("detectedIntent").asText()).isEqualTo("LANE_INQUIRY");
+        assertThat(response.path("groundingReadiness").asText()).isEqualTo("READY");
+        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("AVAILABLE");
+        assertThat(response.path("operationalBriefAvailable").asBoolean()).isTrue();
+        assertThat(response.path("operationalBriefEvidence").isArray()).isTrue();
+        assertThat(response.path("operationalBriefLimitations").toString()).contains("does not make uncited answers grounded");
+        assertThat(response.path("operationalBrief").has("executable")).isFalse();
         List<String> forwardedFields = new ArrayList<>();
         knowledgeClient.request.fieldNames().forEachRemaining(forwardedFields::add);
         assertThat(forwardedFields).containsExactlyInAnyOrder("query", "topK");
@@ -226,8 +232,9 @@ class ConsoleBffContractTest {
 
         assertThat(response.has("answer")).isFalse();
         assertThat(response.path("insufficientContext").asBoolean()).isTrue();
-        assertThat(response.path("contextEnrichment").path("metadataStatus").asText()).isEqualTo("UNAVAILABLE");
-        assertThat(response.path("contextEnrichment").path("availableLookups").asInt()).isZero();
+        assertThat(response.path("contextEnrichment").path("metadataStatus").asText()).isEqualTo("PARTIAL");
+        assertThat(response.path("contextEnrichment").path("availableLookups").asInt()).isEqualTo(1);
+        assertThat(response.path("missingContext")).isNotEmpty();
     }
 
     private JsonNode contract(String name) throws IOException {
@@ -387,8 +394,29 @@ class ConsoleBffContractTest {
             return object("warehouseId", warehouseId);
         }
 
+        @Override
+        public JsonNode v3CustomerImpact(String customerId) {
+            return fixtureResponse("customerId", customerId);
+        }
+
+        @Override
+        public JsonNode v3DigitalTwinLane(String laneId) {
+            return fixtureResponse("laneId", laneId);
+        }
+
         private ObjectNode object(String field, String value) {
             return objectMapper.createObjectNode().put(field, value);
+        }
+
+        private JsonNode fixtureResponse(String field, String value) {
+            ObjectNode response = objectMapper.createObjectNode();
+            response.set("metadata", objectMapper.createObjectNode()
+                    .put("fixtureBacked", true)
+                    .put("productionData", false)
+                    .put("source", "docs/fixtures/v3")
+                    .put("warning", "V3 domain context is fixture-backed reference data only."));
+            response.set("data", object(field, value));
+            return response;
         }
     }
 

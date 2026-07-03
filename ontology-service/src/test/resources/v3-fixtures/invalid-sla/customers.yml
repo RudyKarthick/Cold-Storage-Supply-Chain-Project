@@ -1,0 +1,11 @@
+customers:
+  - customerId: cust-one
+    name: Customer One
+    priority: HIGH
+    segment: TEST
+    defaultSlaPolicyId: sla-cust-one
+  - customerId: cust-two
+    name: Customer Two
+    priority: STANDARD
+    segment: TEST
+    defaultSlaPolicyId: sla-wrong-customer

@@ -195,6 +195,20 @@ generated from the simulator command above. Because simulator telemetry events d
 `carrier_id`, replay uses the simulator default carrier ID `carrier-sim-1` while rendering the MQTT
 topic.
 
+Print advisory Decision Intelligence comparison metadata during dry-run:
+
+```bash
+python3 deploy/replay/replay_runner.py \
+  deploy/replay/scenarios/temp-excursion-basic.json \
+  --dry-run \
+  --no-wait \
+  --advisory-comparison
+```
+
+This prints historical decision versus current advisory recommendation metadata only. It does not add
+recommendation fields to MQTT telemetry payloads, mutate replay history, correct historical decisions,
+or execute actions.
+
 ## V2 Local Smoke
 
 The no-Docker V2 local smoke workflow exercises replay and simulator entry points without publishing

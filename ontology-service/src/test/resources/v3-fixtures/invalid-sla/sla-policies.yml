@@ -1,0 +1,13 @@
+slaPolicies:
+  - slaPolicyId: sla-cust-one
+    name: SLA Customer One
+    customerId: cust-one
+    priority: HIGH
+    maxExcursionDurationMinutes: 10
+    responseTimeMinutes: 15
+  - slaPolicyId: sla-wrong-customer
+    name: SLA Wrong Customer
+    customerId: cust-two
+    priority: STANDARD
+    maxExcursionDurationMinutes: 30
+    responseTimeMinutes: 45

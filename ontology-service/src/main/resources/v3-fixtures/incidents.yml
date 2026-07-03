@@ -1,0 +1,59 @@
+# Fictional V3 Phase 2B incident fixtures.
+incidents:
+  - incidentId: inc-hurricane-pharma-001
+    title: Severe weather pharma lane temperature excursion
+    customerId: cust-biscayne-pharma
+    shipmentId: shp-pharma-001
+    containerId: container-v3-pharma-001
+    laneId: lane-mia-air-doral-pharma
+    facilityId: fac-mia-air-cargo
+    carrierId: car-everglades-coldline
+    commodityIds:
+      - cmd-pharma-vaccine
+    slaPolicyId: sla-pharma-critical
+    status: OPEN
+    severity: CRITICAL
+    openedAt: "2026-07-15T13:22:00Z"
+    rootCauseHypothesis: Severe-weather delay with reefer performance degradation during airport handoff.
+    alertRefs:
+      - alert-v3-pharma-001
+    riskStateRefs:
+      - risk-v3-pharma-critical-001
+    decisionRefs:
+      - decision-v3-pharma-001
+    recommendationRefs:
+      - rec-v3-pharma-reroute-001
+    approvalRefs:
+      - approval-v3-pharma-001
+    auditEventRefs:
+      - audit-v3-pharma-opened-001
+    replayRunRefs:
+      - replay-v3-hurricane-pharma-001
+
+  - incidentId: inc-seafood-humidity-001
+    title: Seafood humidity deviation during seaport handoff
+    customerId: cust-atlantic-seafood
+    shipmentId: shp-seafood-001
+    containerId: container-v3-seafood-001
+    laneId: lane-portmiami-medley-seafood
+    facilityId: fac-portmiami-cold
+    carrierId: car-biscayne-reef-logistics
+    commodityIds:
+      - cmd-fresh-seafood
+    slaPolicyId: sla-seafood-standard
+    status: MONITORING
+    severity: WARNING
+    openedAt: "2026-07-15T15:51:00Z"
+    rootCauseHypothesis: Elevated humidity during port-to-cross-dock transfer.
+    alertRefs:
+      - alert-v3-seafood-001
+    riskStateRefs:
+      - risk-v3-seafood-warning-001
+    decisionRefs:
+      - decision-v3-seafood-001
+    recommendationRefs: []
+    approvalRefs: []
+    auditEventRefs:
+      - audit-v3-seafood-opened-001
+    replayRunRefs:
+      - replay-v3-seafood-humidity-001

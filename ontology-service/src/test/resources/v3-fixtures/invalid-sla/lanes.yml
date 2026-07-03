@@ -1,0 +1,9 @@
+transportLanes:
+  - laneId: lane-test
+    name: Test Lane
+    originFacilityId: fac-origin
+    destinationFacilityId: fac-destination
+    defaultCarrierId: car-test
+    mode: TRUCK
+    expectedDurationMinutes: 30
+    handoffFacilityIds: []

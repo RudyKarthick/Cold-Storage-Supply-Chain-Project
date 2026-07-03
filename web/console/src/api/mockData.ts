@@ -5,7 +5,17 @@ import type {
   AlertView,
   ContainerDetailView,
   CopilotAnswer,
-  FleetView
+  FleetView,
+  V3DigitalTwinLaneResponse,
+  V3DigitalTwinReplaySnapshotResponse,
+  V3DigitalTwinShipmentResponse,
+  V3DigitalTwinTimelineResponse,
+  V3PredictionInferResponse,
+  V3RecommendationResponse,
+  V3CustomerImpactResponse,
+  V3IncidentTimelineResponse,
+  V3ReplayLinkedIncidentContextResponse,
+  V3ShipmentContextResponse
 } from './types';
 
 export const mockFleet: FleetView = {
@@ -84,6 +94,10 @@ export const mockAgentDecisions: AgentDecisionPage = {
     {
       decisionId: 'mock-decision-1',
       containerId: 'mock-container-critical',
+      shipmentId: 'shp-pharma-001',
+      customerId: 'cust-biscayne-pharma',
+      incidentId: 'inc-hurricane-pharma-001',
+      replayRunId: 'replay-v3-hurricane-pharma-001',
       outcome: 'PROPOSED',
       source: 'DETERMINISTIC_RULES',
       confidence: 0.82,
@@ -143,8 +157,559 @@ export const mockAnalyticsSummary: AnalyticsSummary = {
     status: 'PARTIAL_AVAILABLE_DATA',
     limitation: 'Mock analytics includes representative ontology linkage for local UI testing.'
   },
-  decisionAggregationScope: 'mock_local_dev_dataset'
+  decisionAggregationScope: 'mock_local_dev_dataset',
+  v3DomainContextLinkage: {
+    shipmentId: 'shp-pharma-001',
+    customerId: 'cust-biscayne-pharma',
+    incidentId: 'inc-hurricane-pharma-001',
+    replayRunId: 'replay-v3-hurricane-pharma-001'
+  },
+  advisoryMetrics: {
+    advisoryOnly: true,
+    recommendationFrequency: 1,
+    recommendationCategories: {
+      NOTIFY_OPERATOR: 1,
+      MONITOR_ONLY: 1
+    },
+    policyUsage: {
+      'business policy customer-priority-urgency': 1,
+      'business policy sla-urgency': 2,
+      'business policy pharma-hitl-required': 1
+    },
+    hitlFrequency: 1,
+    guardrailBlocks: 0,
+    confidenceDistribution: {
+      HIGH: 1,
+      MEDIUM: 1,
+      LOW: 0
+    },
+    warning: 'Advisory recommendation analytics are local mock/reference metrics only.'
+  }
 };
+
+const v3Metadata = {
+  fixtureBacked: true,
+  source: 'docs/fixtures/v3',
+  productionData: false,
+  warning: 'V3 domain context is fixture-backed reference data only.'
+};
+
+const v3DigitalTwinMetadata = {
+  fixtureBacked: true,
+  source: 'docs/fixtures/v3/digital-twin',
+  productionData: false,
+  warning: 'V3 digital twin context is fixture-backed reference data only.'
+};
+
+export const mockV3ShipmentContext: V3ShipmentContextResponse = {
+  metadata: v3Metadata,
+  data: {
+    shipmentId: 'shp-pharma-001',
+    shipment: {
+      shipmentId: 'shp-pharma-001',
+      status: 'IN_TRANSIT',
+      shipmentValueUsd: 1250000
+    },
+    customer: {
+      customerId: 'cust-biscayne-pharma',
+      name: 'Biscayne Clinical Supply',
+      priority: 'HIGH'
+    },
+    slaPolicy: {
+      slaPolicyId: 'sla-pharma-critical',
+      responseTimeMinutes: 15
+    },
+    commodities: [
+      {
+        commodityId: 'cmd-pharma-vaccine',
+        name: 'Temperature-Controlled Vaccine Kits',
+        sensitivityClass: 'VERY_HIGH'
+      }
+    ],
+    lane: {
+      laneId: 'lane-mia-air-doral-pharma',
+      name: 'MIA Air Cargo to Doral Pharma Warehouse'
+    },
+    carrier: {
+      carrierId: 'car-everglades-coldline',
+      name: 'Everglades ColdLine Transport'
+    },
+    originFacility: {
+      facilityId: 'fac-mia-air-cargo',
+      name: 'MIA Cold Air Cargo Transfer'
+    },
+    destinationFacility: {
+      facilityId: 'fac-doral-warehouse',
+      name: 'Doral Temperature-Controlled Warehouse'
+    },
+    containerIds: ['container-v3-pharma-001'],
+    deviceIds: ['device-v3-pharma-001'],
+    incidents: [{ incidentId: 'inc-hurricane-pharma-001', severity: 'CRITICAL' }],
+    replayRuns: [{ replayRunId: 'replay-v3-hurricane-pharma-001' }],
+    unresolvedReferences: []
+  }
+};
+
+export const mockV3CustomerImpact: V3CustomerImpactResponse = {
+  metadata: v3Metadata,
+  data: {
+    customerId: 'cust-biscayne-pharma',
+    customer: {
+      customerId: 'cust-biscayne-pharma',
+      name: 'Biscayne Clinical Supply',
+      priority: 'HIGH'
+    },
+    defaultSlaPolicy: {
+      slaPolicyId: 'sla-pharma-critical'
+    },
+    shipments: [{ shipmentId: 'shp-pharma-001' }],
+    openIncidents: [{ incidentId: 'inc-hurricane-pharma-001', severity: 'CRITICAL' }],
+    affectedLanes: [{ laneId: 'lane-mia-air-doral-pharma' }],
+    affectedFacilities: [{ facilityId: 'fac-mia-air-cargo' }],
+    affectedCarriers: [{ carrierId: 'car-everglades-coldline' }],
+    impactSummary: {
+      shipmentCount: 1,
+      openIncidentCount: 1,
+      criticalIncidentCount: 1
+    },
+    unresolvedReferences: []
+  }
+};
+
+export const mockV3IncidentTimeline: V3IncidentTimelineResponse = {
+  metadata: v3Metadata,
+  data: {
+    incidentId: 'inc-hurricane-pharma-001',
+    incident: {
+      incidentId: 'inc-hurricane-pharma-001',
+      title: 'Severe weather pharma lane temperature excursion',
+      severity: 'CRITICAL'
+    },
+    shipment: {
+      shipmentId: 'shp-pharma-001'
+    },
+    timeline: [
+      {
+        sequence: 1,
+        type: 'INCIDENT_OPENED',
+        entityId: 'inc-hurricane-pharma-001',
+        timestamp: '2026-07-15T13:22:00Z',
+        summary: 'Severe weather pharma lane temperature excursion'
+      },
+      {
+        sequence: 2,
+        type: 'DECISION_REFERENCE',
+        entityId: 'decision-v3-pharma-001',
+        summary: 'decisionRefs -> decision-v3-pharma-001'
+      },
+      {
+        sequence: 3,
+        type: 'REPLAY_RUN_REFERENCE',
+        entityId: 'replay-v3-hurricane-pharma-001',
+        summary: 'replayRunRefs -> replay-v3-hurricane-pharma-001'
+      }
+    ],
+    replayRuns: [{ replayRunId: 'replay-v3-hurricane-pharma-001' }],
+    unresolvedReferences: []
+  }
+};
+
+export const mockV3ReplayLinkedIncidentContext: V3ReplayLinkedIncidentContextResponse = {
+  metadata: v3Metadata,
+  data: {
+    replayRunId: 'replay-v3-hurricane-pharma-001',
+    replayRun: {
+      replayRunId: 'replay-v3-hurricane-pharma-001',
+      result: 'DRY_RUN_ACCEPTED'
+    },
+    incident: {
+      incidentId: 'inc-hurricane-pharma-001'
+    },
+    shipmentContext: mockV3ShipmentContext.data,
+    fixtureOnly: true,
+    unresolvedReferences: []
+  }
+};
+
+const mockTwinTimeline = [
+  {
+    eventId: 'twin-event-pharma-001',
+    sequence: 1,
+    timestamp: '2026-07-15T13:18:00Z',
+    eventType: 'TELEMETRY_OBSERVED',
+    entityType: 'CONTAINER',
+    entityId: 'container-v3-pharma-001',
+    summary: 'Temperature rose above the allowed pharma range.',
+    source: 'fixture'
+  },
+  {
+    eventId: 'twin-event-pharma-004',
+    sequence: 4,
+    timestamp: '2026-07-15T13:24:00Z',
+    eventType: 'ADVISORY_RECOMMENDATION',
+    entityType: 'RECOMMENDATION',
+    entityId: 'twin-rec-pharma-facility-handoff',
+    summary: 'Advisory recommendation suggests facility cold-storage handoff.',
+    source: 'fixture'
+  },
+  {
+    eventId: 'twin-event-pharma-005',
+    sequence: 5,
+    timestamp: '2026-07-15T13:48:00Z',
+    eventType: 'SIMULATED_RECOVERY',
+    entityType: 'CONTAINER',
+    entityId: 'container-v3-pharma-001',
+    summary: 'Future-state simulation shows recovery after facility intervention.',
+    source: 'fixture'
+  }
+];
+
+export const mockV3DigitalTwinShipment: V3DigitalTwinShipmentResponse = {
+  metadata: v3DigitalTwinMetadata,
+  data: {
+    shipmentId: 'shp-pharma-001',
+    shipmentTwins: [
+      {
+        twinId: 'twin-current-shp-pharma-001',
+        twinType: 'CURRENT_STATE',
+        currentStatus: 'AT_RISK',
+        currentRiskState: 'CRITICAL',
+        slaExposure: 'HIGH'
+      },
+      {
+        twinId: 'twin-future-shp-pharma-001',
+        twinType: 'FUTURE_STATE',
+        currentStatus: 'SIMULATED_RECOVERY',
+        currentRiskState: 'WARNING',
+        slaExposure: 'MEDIUM'
+      }
+    ],
+    containerTwins: [
+      {
+        twinId: 'twin-container-pharma-current',
+        containerId: 'container-v3-pharma-001',
+        riskState: 'CRITICAL',
+        temperatureState: { currentC: 9.4, setpointMinC: 2, setpointMaxC: 8, trend: 'RISING' },
+        humidityState: { currentPercent: 91, trend: 'RISING' },
+        telemetryContinuity: { packetFrequencySeconds: 60, missingIntervalCount: 0, duplicateCount: 0 }
+      }
+    ],
+    laneTwins: [
+      {
+        twinId: 'twin-lane-mia-doral-hurricane',
+        laneId: 'lane-mia-air-doral-pharma',
+        routeScenario: 'HURRICANE_DISRUPTION',
+        disruptionStatus: 'SEVERE_WEATHER'
+      }
+    ],
+    facilityTwins: [
+      {
+        twinId: 'twin-facility-mia-air-cargo-current',
+        facilityId: 'fac-mia-air-cargo',
+        coldStorageCapability: 'AVAILABLE',
+        operatingStatus: 'WEATHER_DELAYED'
+      }
+    ],
+    timeline: mockTwinTimeline,
+    predictedStates: [
+      {
+        predictionId: 'twin-pred-pharma-temp-001',
+        predictionType: 'temperature_excursion_probability',
+        predictionScore: 0.86,
+        confidence: 0.74,
+        productionData: false,
+        trainingData: 'synthetic',
+        explanationSummary: 'Severe weather delay and high commodity sensitivity increase excursion probability.'
+      }
+    ],
+    advisoryRecommendations: [
+      {
+        recommendationId: 'twin-rec-pharma-facility-handoff',
+        actionType: 'FACILITY_COLD_STORAGE_HANDOFF',
+        actionLabel: 'Request cold-storage handoff at Doral warehouse',
+        rank: 1,
+        confidence: 0.82,
+        advisoryOnly: true,
+        executable: false,
+        explanation: 'Advisory-only recommendation for operator review; does not execute facility action.'
+      }
+    ],
+    replaySnapshots: [
+      {
+        replaySnapshotId: 'twin-replay-snapshot-pharma-001',
+        replayStatus: 'DRY_RUN_ACCEPTED',
+        historyMutated: false,
+        payloadSchemaChanged: false
+      }
+    ],
+    fixtureOnly: true
+  }
+};
+
+export const mockV3DigitalTwinTimeline: V3DigitalTwinTimelineResponse = {
+  metadata: v3DigitalTwinMetadata,
+  data: {
+    shipmentId: 'shp-pharma-001',
+    timeline: mockTwinTimeline,
+    eventCount: mockTwinTimeline.length,
+    historyMutated: false,
+    fixtureOnly: true
+  }
+};
+
+export const mockV3DigitalTwinLane: V3DigitalTwinLaneResponse = {
+  metadata: v3DigitalTwinMetadata,
+  data: {
+    laneId: 'lane-mia-air-doral-pharma',
+    laneTwins: [
+      {
+        twinId: 'twin-lane-mia-doral-hurricane',
+        routeScenario: 'HURRICANE_DISRUPTION',
+        disruptionStatus: 'SEVERE_WEATHER',
+        plannedTransitTimeMinutes: 35
+      }
+    ],
+    routeSegments: [
+      {
+        segmentId: 'seg-mia-doral-001',
+        sequence: 1,
+        disruption: 'SEVERE_WEATHER',
+        riskContribution: 'MEDIUM'
+      },
+      {
+        segmentId: 'seg-mia-doral-002',
+        sequence: 2,
+        disruption: 'WIND_AND_RAIN',
+        riskContribution: 'HIGH'
+      }
+    ],
+    shipmentTwins: [{ twinId: 'twin-current-shp-pharma-001', shipmentId: 'shp-pharma-001' }],
+    fixtureOnly: true
+  }
+};
+
+export const mockV3DigitalTwinReplaySnapshot: V3DigitalTwinReplaySnapshotResponse = {
+  metadata: v3DigitalTwinMetadata,
+  data: {
+    replaySnapshotId: 'twin-replay-snapshot-pharma-001',
+    shipmentId: 'shp-pharma-001',
+    replaySnapshot: {
+      replaySnapshotId: 'twin-replay-snapshot-pharma-001',
+      replayStatus: 'DRY_RUN_ACCEPTED',
+      historicalDecision: 'WARN_OPERATOR',
+      currentAdvisoryRecommendation: 'FACILITY_COLD_STORAGE_HANDOFF',
+      comparisonSummary:
+        'Historical decision warned the operator; advisory twin recommends reviewing Doral cold-storage handoff.'
+    },
+    timeline: mockTwinTimeline,
+    historyMutated: false,
+    payloadSchemaChanged: false,
+    advisoryOnly: true,
+    fixtureOnly: true
+  }
+};
+
+export const mockV3PredictionInferResponse: V3PredictionInferResponse = {
+  active: true,
+  enabled: true,
+  predictionTargets: {
+    temperature_excursion_probability: {
+      predictionScore: 0.5,
+      confidence: 0.6,
+      timeHorizonHours: 24,
+      recommendedAction: 'review_with_operator',
+      explanationSummary:
+        'Baseline synthetic reference inference uses the observed positive-label rate from Phase 3E fixtures.',
+      supportingEvidence: {
+        trainingRowCount: 6,
+        positiveCount: 3,
+        negativeCount: 3,
+        baselineProbability: 0.5,
+        featureCountReceived: 3
+      },
+      explanation: {
+        summary:
+          'temperature_excursion_probability is 0.500 over 24 hours using a deterministic synthetic baseline observed-rate rule.',
+        topSignals: [
+          {
+            feature: 'temperature_rolling_mean_c',
+            value: 5.5,
+            interpretation: 'Thermal feature included as evidence for temperature or spoilage review.'
+          },
+          {
+            feature: 'temperature_deviation_from_setpoint_c',
+            value: 3.5,
+            interpretation: 'Thermal feature included as evidence for temperature or spoilage review.'
+          }
+        ],
+        confidenceReason:
+          'Confidence 0.600 is derived from baseline certainty around score 0.500 and synthetic support of 3/6 positive labels.',
+        businessInterpretation:
+          'Operators should review whether thermal conditions are trending toward commodity limits within the requested horizon.',
+        limitations: [
+          'Synthetic baseline reference only; not production ML and not SHAP/model attribution.',
+          'Score is the artifact-level observed synthetic label rate, not a learned feature-dependent estimate.'
+        ],
+        recommendedOperatorReview:
+          'Review the prediction with current telemetry, domain context, alerts, and operator judgment. Do not treat this synthetic baseline as an autonomous decision.',
+        evidenceFieldsUsed: {
+          temperature_rolling_mean_c: 5.5,
+          temperature_deviation_from_setpoint_c: 3.5
+        }
+      }
+    },
+    telemetry_loss_probability: {
+      predictionScore: 0.33,
+      confidence: 0.55,
+      timeHorizonHours: 24,
+      recommendedAction: 'review_with_operator',
+      explanationSummary:
+        'Baseline synthetic reference inference uses the observed positive-label rate from Phase 3E fixtures.',
+      supportingEvidence: {
+        trainingRowCount: 6,
+        positiveCount: 2,
+        negativeCount: 4,
+        baselineProbability: 0.33,
+        featureCountReceived: 3
+      },
+      explanation: {
+        summary:
+          'telemetry_loss_probability is 0.330 over 24 hours using a deterministic synthetic baseline observed-rate rule.',
+        topSignals: [
+          {
+            feature: 'telemetry_missing_interval_count',
+            value: 1,
+            interpretation: 'Telemetry continuity feature included as evidence for communication reliability review.'
+          }
+        ],
+        confidenceReason:
+          'Confidence 0.550 is derived from baseline certainty around score 0.330 and synthetic support of 2/6 positive labels.',
+        businessInterpretation:
+          'Operators should review connectivity, duplicate packets, missing intervals, and battery trend before trusting near-term telemetry continuity.',
+        limitations: [
+          'Synthetic baseline reference only; not production ML and not SHAP/model attribution.'
+        ],
+        recommendedOperatorReview:
+          'Review the prediction with current telemetry, domain context, alerts, and operator judgment. Do not treat this synthetic baseline as an autonomous decision.',
+        evidenceFieldsUsed: {
+          telemetry_missing_interval_count: 1
+        }
+      }
+    }
+  },
+  metadata: {
+    artifactSchemaVersion: 'v3-prediction-baseline-artifact-1',
+    artifactVersion: 'mock-baseline',
+    fixtureBacked: true,
+    productionData: false,
+    modelType: 'baseline',
+    trainingData: 'synthetic',
+    runtimeServing: true
+  },
+  fixtureBacked: true,
+  productionData: false,
+  runtimeServing: true,
+  warning: 'Baseline synthetic reference inference only. Not production ML and not wired into decisions.',
+  fallback: {
+    active: false,
+    reason: null
+  }
+};
+
+export const mockV3RecommendationResponse: V3RecommendationResponse = {
+  advisoryOnly: true,
+  executable: false,
+  warning: 'V3 recommendations are advisory only and do not trigger live actions.',
+  contextId: 'ctx-mock-recommendation',
+  containerId: 'mock-container-critical',
+  hitlRequired: true,
+  guardrailStatus: 'ALLOWED',
+  metadata: {
+    runtimeDecisionBehaviorChanged: false,
+    actionsExecuted: false,
+    decisionMutation: false,
+    llmUsed: false,
+    auditSeparationPreserved: true,
+    auditRecordType: 'ADVISORY_RECOMMENDATION_METADATA_ONLY'
+  },
+  recommendations: [
+    {
+      optionId: 'notify-operator',
+      actionType: 'NOTIFY_OPERATOR',
+      actionLabel: 'Notify operator',
+      expectedBenefit: 'Improve operator visibility for a high-priority shipment.',
+      riskReductionRationale: 'Operator review can reduce unresolved SLA and thermal-risk exposure.',
+      operationalCostCategory: 'LOW',
+      feasibilityStatus: 'FEASIBLE',
+      guardrailStatus: 'ALLOWED',
+      requiresHumanApproval: true,
+      advisoryOnly: true,
+      executable: false,
+      explanation:
+        'Advisory ranking only; no action will be executed. Business policies influenced this advisory rank. HITL is required by context or policy before any future action path.',
+      ranking: {
+        score: 96,
+        rank: 1,
+        confidence: 0.82,
+        rankingFactors: [
+          'critical risk state',
+          'business policy customer-priority-urgency',
+          'business policy sla-urgency',
+          'business policy pharma-hitl-required'
+        ],
+        limitations: []
+      },
+      policyFactors: [
+        'business policy customer-priority-urgency',
+        'business policy sla-urgency',
+        'business policy pharma-hitl-required'
+      ],
+      policies: [
+        {
+          policyId: 'pharma-hitl-required',
+          policyType: 'PHARMA_HITL',
+          ruleSummary: 'Pharmaceutical shipment context requires human-in-the-loop review.'
+        }
+      ],
+      limitations: [],
+      costImpactEstimate: {
+        operationalCost: 'LOW',
+        businessImpact: 'HIGH',
+        factors: ['high business impact from critical risk, priority, or SLA exposure']
+      }
+    },
+    {
+      optionId: 'continue-monitoring',
+      actionType: 'MONITOR_ONLY',
+      actionLabel: 'Continue monitoring',
+      expectedBenefit: 'Avoid unnecessary disruption.',
+      riskReductionRationale: 'Monitoring preserves visibility but does not reduce immediate critical exposure.',
+      operationalCostCategory: 'LOW',
+      feasibilityStatus: 'FEASIBLE',
+      guardrailStatus: 'ALLOWED',
+      requiresHumanApproval: false,
+      advisoryOnly: true,
+      executable: false,
+      explanation: 'Advisory ranking only; no action will be executed. Option ranks lower because HITL is required.',
+      ranking: {
+        score: 64,
+        rank: 2,
+        confidence: 0.68,
+        rankingFactors: ['critical risk state', 'low operational cost'],
+        limitations: ['option does not surface required human approval']
+      },
+      policyFactors: ['business policy sla-urgency'],
+      limitations: ['option does not surface required human approval'],
+      costImpactEstimate: {
+        operationalCost: 'LOW',
+        businessImpact: 'HIGH',
+        factors: ['high business impact from critical risk, priority, or SLA exposure']
+      }
+    }
+  ]
+};
+
+mockAgentDecisions.items[0].advisoryRecommendation = mockV3RecommendationResponse;
 
 export interface MockLiveSnapshot {
   tick: number;
@@ -175,6 +740,31 @@ function updateDecisionAnalytics(): void {
   }, {});
   mockAnalyticsSummary.humanApprovalRequiredCount = mockAgentDecisions.items.filter((decision) => decision.humanApprovalRequired).length;
   (mockAnalyticsSummary as AnalyticsSummary & { resolvedAlertCount?: number }).resolvedAlertCount = mockResolvedAlertCount;
+  const advisoryResponses = mockAgentDecisions.items
+    .map((decision) => decision.advisoryRecommendation)
+    .filter((response): response is V3RecommendationResponse => Boolean(response));
+  const recommendations = advisoryResponses.flatMap((response) => response.recommendations);
+  mockAnalyticsSummary.advisoryMetrics = {
+    advisoryOnly: true,
+    recommendationFrequency: advisoryResponses.length,
+    recommendationCategories: recommendations.reduce<Record<string, number>>((counts, recommendation) => {
+      counts[recommendation.actionType] = (counts[recommendation.actionType] ?? 0) + 1;
+      return counts;
+    }, {}),
+    policyUsage: recommendations.flatMap((recommendation) => recommendation.policyFactors).reduce<Record<string, number>>((counts, policy) => {
+      counts[policy] = (counts[policy] ?? 0) + 1;
+      return counts;
+    }, {}),
+    hitlFrequency: recommendations.filter((recommendation) => recommendation.requiresHumanApproval).length,
+    guardrailBlocks: recommendations.filter((recommendation) => recommendation.guardrailStatus === 'BLOCKED').length,
+    confidenceDistribution: recommendations.reduce<Record<string, number>>((counts, recommendation) => {
+      const confidence = recommendation.ranking.confidence;
+      const bucket = confidence >= 0.75 ? 'HIGH' : confidence >= 0.45 ? 'MEDIUM' : 'LOW';
+      counts[bucket] = (counts[bucket] ?? 0) + 1;
+      return counts;
+    }, { HIGH: 0, MEDIUM: 0, LOW: 0 }),
+    warning: 'Advisory recommendation analytics are local mock/reference metrics only.'
+  };
 }
 
 function upsertLiveCriticalAlert(containerId: string, timestamp: string): void {
@@ -470,14 +1060,139 @@ export function mockCopilotAnswer(query: string): CopilotAnswer {
       }
     ],
     contextEnrichment: {
-      status: 'NOT_SUPPORTED_YET',
-      metadataStatus: 'PARTIAL',
-      requestedLookups: 1,
-      availableLookups: 1,
+      status: 'AVAILABLE',
+      metadataStatus: 'AVAILABLE',
+      requestedLookups: 2,
+      availableLookups: 2,
       metadata: {
-        mock: true
+        mock: true,
+        knowledge: { status: 'AVAILABLE' },
+        domain: { status: 'AVAILABLE', fixtureBacked: true, productionData: false }
       },
-      limitation: 'Mock API mode returns representative context status without calling backend services.'
-    }
+      limitation: 'Mock API mode returns representative operational context without calling backend services.'
+    },
+    detectedIntent: query.toLowerCase().includes('shipment') ? 'SHIPMENT_INQUIRY' : 'GENERAL_KNOWLEDGE',
+    contextBundleSummary: {
+      knowledge: {
+        status: 'AVAILABLE',
+        fixtureBacked: false,
+        productionData: false,
+        missingContext: [],
+        warnings: []
+      },
+      domain: {
+        status: 'AVAILABLE',
+        fixtureBacked: true,
+        productionData: false,
+        missingContext: [],
+        warnings: ['Mock operational context is fixture-backed local-dev data only.']
+      },
+      prediction: {
+        status: 'NOT_REQUESTED',
+        fixtureBacked: false,
+        productionData: false,
+        missingContext: ['prediction'],
+        warnings: []
+      },
+      decision: {
+        status: 'NOT_REQUESTED',
+        fixtureBacked: false,
+        productionData: false,
+        missingContext: ['decision'],
+        warnings: []
+      },
+      digitalTwin: {
+        status: 'NOT_REQUESTED',
+        fixtureBacked: false,
+        productionData: false,
+        missingContext: ['digitalTwin'],
+        warnings: []
+      },
+      replay: {
+        status: 'NOT_REQUESTED',
+        fixtureBacked: false,
+        productionData: false,
+        missingContext: ['replay'],
+        warnings: []
+      },
+      metadata: {
+        engine: 'v3-copilot-context-intelligence',
+        readOnly: 'true',
+        answerGenerationChanged: 'false',
+        llmOrchestration: 'false'
+      },
+      assembledAt: new Date().toISOString()
+    },
+    coverageScore: 1,
+    missingContext: [],
+    groundingReadiness: 'READY',
+    fixtureMetadata: {
+      fixtureBacked: true,
+      productionData: false,
+      sources: ['mock-api'],
+      warning: 'Mock operational context is fixture-backed local-dev data only; it is not production customer data.'
+    },
+    contextWarnings: ['Mock operational context is fixture-backed local-dev data only.'],
+    operationalBriefAvailable: true,
+    operationalBrief: {
+      situationSummary: {
+        title: 'Situation Summary',
+        status: 'AVAILABLE',
+        summary:
+          'Mock API mode assembled a deterministic local operational brief from fixture-backed context.',
+        evidence: ['shipmentId:shp-pharma-001', 'customerId:cust-biscayne-pharma']
+      },
+      riskPredictionSummary: {
+        title: 'Risk / Prediction Summary',
+        status: 'LIMITED',
+        summary:
+          'No live prediction service is called in mock API mode; representative risk context is shown for UI testing.',
+        evidence: ['predictionType:temperature_excursion_probability']
+      },
+      decisionAdvisorySummary: {
+        title: 'Decision / Advisory Summary',
+        status: 'AVAILABLE',
+        summary:
+          'Mock advisory context remains read-only and does not change backend decisions.',
+        evidence: ['recommendationId:twin-rec-pharma-facility-handoff']
+      },
+      digitalTwinSummary: {
+        title: 'Digital Twin Summary',
+        status: 'AVAILABLE',
+        summary:
+          'Mock Digital Twin context is fixture-backed reference data for local UI testing.',
+        evidence: ['replaySnapshotId:twin-replay-snapshot-pharma-001']
+      },
+      replayIncidentSummary: {
+        title: 'Replay / Incident Summary',
+        status: 'AVAILABLE',
+        summary:
+          'Mock replay-linked incident context is available as local reference data.',
+        evidence: ['incidentId:inc-hurricane-pharma-001', 'replayRunId:replay-v3-hurricane-pharma-001']
+      },
+      missingContext: [],
+      operatorReviewNotes: [
+        'Knowledge-service citations still determine whether the Copilot answer is grounded.',
+        'Fixture-backed context is reference data only and must not be presented as production customer data.'
+      ],
+      limitations: [
+        'Deterministic template-based operational brief only; no LLM generation or prompt orchestration is used.',
+        'The brief does not change the knowledge-service answer and does not make uncited answers grounded.'
+      ]
+    },
+    operationalBriefWarnings: [
+      'Mock operational brief uses fixture-backed local-dev data only; it is not production customer data.'
+    ],
+    operationalBriefEvidence: [
+      { section: 'domain', label: 'shipmentId', value: 'shp-pharma-001' },
+      { section: 'domain', label: 'customerId', value: 'cust-biscayne-pharma' },
+      { section: 'prediction', label: 'predictionType', value: 'temperature_excursion_probability' },
+      { section: 'digitalTwin', label: 'replaySnapshotId', value: 'twin-replay-snapshot-pharma-001' },
+      { section: 'replay', label: 'replayRunId', value: 'replay-v3-hurricane-pharma-001' }
+    ],
+    operationalBriefLimitations: [
+      'Deterministic template-based operational brief only; no LLM generation or prompt orchestration is used.',
+      'The brief does not change the knowledge-service answer and does not make uncited answers grounded.'
+    ]
   };
 }

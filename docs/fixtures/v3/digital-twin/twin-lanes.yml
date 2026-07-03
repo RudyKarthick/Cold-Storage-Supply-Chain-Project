@@ -1,0 +1,60 @@
+# Fictional V3 Phase 5B lane twin fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Lane twin fixtures are fictional reference data only.
+
+twinLanes:
+  - twinId: twin-lane-mia-doral-hurricane
+    twinType: CURRENT_STATE
+    laneId: lane-mia-air-doral-pharma
+    originFacilityId: fac-mia-air-cargo
+    destinationFacilityId: fac-doral-warehouse
+    carrierId: car-everglades-coldline
+    plannedTransitTimeMinutes: 35
+    region: Miami-Dade reference geography
+    routeScenario: HURRICANE_DISRUPTION
+    disruptionStatus: SEVERE_WEATHER
+    weatherExposure: HIGH
+    activeShipmentIds:
+      - shp-pharma-001
+    historicalIncidentIds:
+      - inc-hurricane-pharma-001
+    unresolvedReferences: []
+
+  - twinId: twin-lane-portmiami-medley-normal
+    twinType: CURRENT_STATE
+    laneId: lane-portmiami-medley-seafood
+    originFacilityId: fac-portmiami-cold
+    destinationFacilityId: fac-medley-crossdock
+    carrierId: car-biscayne-reef-logistics
+    plannedTransitTimeMinutes: 45
+    region: Miami-Dade reference geography
+    routeScenario: NORMAL_ROUTE
+    disruptionStatus: NONE
+    weatherExposure: LOW
+    activeShipmentIds:
+      - shp-seafood-001
+    historicalIncidentIds:
+      - inc-seafood-humidity-001
+    unresolvedReferences: []
+
+  - twinId: twin-lane-doral-homestead-delayed
+    twinType: FUTURE_STATE
+    laneId: lane-doral-homestead-frozen
+    originFacilityId: fac-doral-warehouse
+    destinationFacilityId: fac-homestead-grocery-dc
+    carrierId: car-palmetto-freight
+    plannedTransitTimeMinutes: 75
+    simulatedTransitTimeMinutes: 110
+    region: Miami-Dade reference geography
+    routeScenario: DELAYED_ROUTE
+    disruptionStatus: TRAFFIC_DELAY
+    weatherExposure: MEDIUM
+    activeShipmentIds:
+      - shp-frozen-grocery-001
+    simulation:
+      assumption: Fictional southbound traffic delay adds 35 minutes.
+      advisoryOnly: true
+    unresolvedReferences: []

@@ -1,0 +1,57 @@
+# Fictional V3 Phase 5B route segment fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Route segment fixtures are fictional reference data only.
+
+twinRouteSegments:
+  - segmentId: seg-mia-doral-001
+    laneId: lane-mia-air-doral-pharma
+    sequence: 1
+    fromFacilityId: fac-mia-air-cargo
+    toWaypoint: fictional-nw-36th-interchange
+    plannedDurationMinutes: 12
+    currentDurationMinutes: 18
+    disruption: SEVERE_WEATHER
+    riskContribution: MEDIUM
+
+  - segmentId: seg-mia-doral-002
+    laneId: lane-mia-air-doral-pharma
+    sequence: 2
+    fromWaypoint: fictional-nw-36th-interchange
+    toFacilityId: fac-doral-warehouse
+    plannedDurationMinutes: 23
+    currentDurationMinutes: 31
+    disruption: WIND_AND_RAIN
+    riskContribution: HIGH
+
+  - segmentId: seg-portmiami-medley-001
+    laneId: lane-portmiami-medley-seafood
+    sequence: 1
+    fromFacilityId: fac-portmiami-cold
+    toFacilityId: fac-medley-crossdock
+    plannedDurationMinutes: 45
+    currentDurationMinutes: 45
+    disruption: NONE
+    riskContribution: LOW
+
+  - segmentId: seg-doral-homestead-001
+    laneId: lane-doral-homestead-frozen
+    sequence: 1
+    fromFacilityId: fac-doral-warehouse
+    toWaypoint: fictional-turnpike-south
+    plannedDurationMinutes: 35
+    simulatedDurationMinutes: 55
+    disruption: TRAFFIC_DELAY
+    riskContribution: MEDIUM
+
+  - segmentId: seg-doral-homestead-002
+    laneId: lane-doral-homestead-frozen
+    sequence: 2
+    fromWaypoint: fictional-turnpike-south
+    toFacilityId: fac-homestead-grocery-dc
+    plannedDurationMinutes: 40
+    simulatedDurationMinutes: 55
+    disruption: TRAFFIC_DELAY
+    riskContribution: MEDIUM

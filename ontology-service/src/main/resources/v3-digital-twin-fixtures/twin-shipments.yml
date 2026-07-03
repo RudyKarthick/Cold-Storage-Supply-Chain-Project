@@ -1,0 +1,112 @@
+# Fictional V3 Phase 5B shipment twin fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Digital twin fixtures are fictional reference data only.
+
+twinShipments:
+  - twinId: twin-current-shp-pharma-001
+    twinType: CURRENT_STATE
+    scenarioId: current-critical-pharma-recovery
+    shipmentId: shp-pharma-001
+    customerId: cust-biscayne-pharma
+    containerIds:
+      - container-v3-pharma-001
+    commodityIds:
+      - cmd-pharma-vaccine
+    slaPolicyId: sla-pharma-critical
+    laneId: lane-mia-air-doral-pharma
+    carrierId: car-everglades-coldline
+    originFacilityId: fac-mia-air-cargo
+    destinationFacilityId: fac-doral-warehouse
+    plannedDeparture: "2026-07-15T13:00:00Z"
+    plannedArrival: "2026-07-15T14:00:00Z"
+    currentStatus: AT_RISK
+    slaExposure: HIGH
+    currentRiskState: CRITICAL
+    activeIncidentIds:
+      - inc-hurricane-pharma-001
+    unresolvedReferences: []
+
+  - twinId: twin-replay-shp-pharma-001
+    twinType: REPLAY
+    scenarioId: replay-hurricane-pharma
+    replayRunId: replay-v3-hurricane-pharma-001
+    shipmentId: shp-pharma-001
+    customerId: cust-biscayne-pharma
+    containerIds:
+      - container-v3-pharma-001
+    commodityIds:
+      - cmd-pharma-vaccine
+    slaPolicyId: sla-pharma-critical
+    laneId: lane-mia-air-doral-pharma
+    carrierId: car-everglades-coldline
+    currentStatus: REPLAYED_INCIDENT
+    slaExposure: HIGH
+    currentRiskState: CRITICAL
+    activeIncidentIds:
+      - inc-hurricane-pharma-001
+    unresolvedReferences: []
+
+  - twinId: twin-future-shp-pharma-001
+    twinType: FUTURE_STATE
+    scenarioId: future-pharma-facility-intervention
+    baselineTwinId: twin-current-shp-pharma-001
+    shipmentId: shp-pharma-001
+    customerId: cust-biscayne-pharma
+    containerIds:
+      - container-v3-pharma-001
+    commodityIds:
+      - cmd-pharma-vaccine
+    slaPolicyId: sla-pharma-critical
+    laneId: lane-mia-air-doral-pharma
+    carrierId: car-everglades-coldline
+    currentStatus: SIMULATED_RECOVERY
+    slaExposure: MEDIUM
+    currentRiskState: WARNING
+    simulation:
+      intervention: FACILITY_COLD_STORAGE_HANDOFF
+      assumption: Doral warehouse can receive the shipment within 20 minutes.
+      advisoryOnly: true
+    unresolvedReferences: []
+
+  - twinId: twin-current-shp-seafood-001
+    twinType: CURRENT_STATE
+    scenarioId: normal-route-seafood
+    shipmentId: shp-seafood-001
+    customerId: cust-atlantic-seafood
+    containerIds:
+      - container-v3-seafood-001
+    commodityIds:
+      - cmd-fresh-seafood
+    slaPolicyId: sla-seafood-standard
+    laneId: lane-portmiami-medley-seafood
+    carrierId: car-biscayne-reef-logistics
+    currentStatus: IN_TRANSIT
+    slaExposure: LOW
+    currentRiskState: WARNING
+    activeIncidentIds:
+      - inc-seafood-humidity-001
+    unresolvedReferences: []
+
+  - twinId: twin-future-shp-frozen-001
+    twinType: FUTURE_STATE
+    scenarioId: delayed-route-frozen-grocery
+    shipmentId: shp-frozen-grocery-001
+    customerId: cust-sunrise-grocery
+    containerIds:
+      - container-v3-frozen-001
+    commodityIds:
+      - cmd-frozen-grocery
+    slaPolicyId: sla-frozen-grocery-standard
+    laneId: lane-doral-homestead-frozen
+    carrierId: car-palmetto-freight
+    currentStatus: SIMULATED_DELAY
+    slaExposure: MEDIUM
+    currentRiskState: WARNING
+    simulation:
+      intervention: DELAYED_ROUTE_MONITORING
+      assumption: Traffic disruption adds 35 minutes, but thermal buffer remains acceptable.
+      advisoryOnly: true
+    unresolvedReferences: []

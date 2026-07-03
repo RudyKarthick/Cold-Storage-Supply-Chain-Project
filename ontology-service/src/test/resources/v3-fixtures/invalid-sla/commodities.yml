@@ -1,0 +1,8 @@
+commodities:
+  - commodityId: cmd-test
+    name: Test Commodity
+    thermalProfileId: profile-test
+    allowedTemperatureC:
+      min: 2.0
+      max: 8.0
+    sensitivityClass: HIGH

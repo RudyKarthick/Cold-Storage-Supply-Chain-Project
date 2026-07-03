@@ -1,0 +1,15 @@
+facilities:
+  - facilityId: fac-origin
+    name: Origin Facility
+    facilityType: TEST
+    region: Test
+    location:
+      lat: 0.0
+      lon: 0.0
+  - facilityId: fac-destination
+    name: Destination Facility
+    facilityType: TEST
+    region: Test
+    location:
+      lat: 1.0
+      lon: 1.0

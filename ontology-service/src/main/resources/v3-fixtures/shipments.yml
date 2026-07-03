@@ -1,0 +1,66 @@
+# Fictional V3 Phase 2B shipment fixtures.
+shipments:
+  - shipmentId: shp-pharma-001
+    customerId: cust-biscayne-pharma
+    containerIds:
+      - container-v3-pharma-001
+    deviceIds:
+      - device-v3-pharma-001
+    commodityIds:
+      - cmd-pharma-vaccine
+    slaPolicyId: sla-pharma-critical
+    laneId: lane-mia-air-doral-pharma
+    carrierId: car-everglades-coldline
+    originFacilityId: fac-mia-air-cargo
+    destinationFacilityId: fac-doral-warehouse
+    plannedDeparture: "2026-07-15T13:00:00Z"
+    plannedArrival: "2026-07-15T14:00:00Z"
+    shipmentValueUsd: 1250000
+    status: IN_TRANSIT
+    scenarioTags:
+      - pharmaceutical
+      - high-priority
+      - severe-weather
+
+  - shipmentId: shp-seafood-001
+    customerId: cust-atlantic-seafood
+    containerIds:
+      - container-v3-seafood-001
+    deviceIds:
+      - device-v3-seafood-001
+    commodityIds:
+      - cmd-fresh-seafood
+    slaPolicyId: sla-seafood-standard
+    laneId: lane-portmiami-medley-seafood
+    carrierId: car-biscayne-reef-logistics
+    originFacilityId: fac-portmiami-cold
+    destinationFacilityId: fac-medley-crossdock
+    plannedDeparture: "2026-07-15T15:30:00Z"
+    plannedArrival: "2026-07-15T16:15:00Z"
+    shipmentValueUsd: 85000
+    status: AT_RISK
+    scenarioTags:
+      - seafood
+      - seaport
+      - humidity-sensitive
+
+  - shipmentId: shp-frozen-grocery-001
+    customerId: cust-sunrise-grocery
+    containerIds:
+      - container-v3-frozen-001
+    deviceIds:
+      - device-v3-frozen-001
+    commodityIds:
+      - cmd-frozen-grocery
+    slaPolicyId: sla-frozen-grocery-standard
+    laneId: lane-doral-homestead-frozen
+    carrierId: car-palmetto-freight
+    originFacilityId: fac-doral-warehouse
+    destinationFacilityId: fac-homestead-grocery-dc
+    plannedDeparture: "2026-07-15T18:00:00Z"
+    plannedArrival: "2026-07-15T19:15:00Z"
+    shipmentValueUsd: 46000
+    status: PLANNED
+    scenarioTags:
+      - frozen-food
+      - standard-priority

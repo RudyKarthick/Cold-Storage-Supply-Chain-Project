@@ -1,0 +1,15 @@
+shipments:
+  - shipmentId: shp-missing-customer
+    customerId: cust-missing
+    containerIds:
+      - container-test
+    commodityIds:
+      - cmd-missing
+    slaPolicyId: sla-missing
+    laneId: lane-missing
+    carrierId: car-missing
+    originFacilityId: fac-missing-origin
+    destinationFacilityId: fac-missing-destination
+    plannedDeparture: "2026-07-15T13:00:00Z"
+    plannedArrival: "2026-07-15T14:00:00Z"
+    status: IN_TRANSIT

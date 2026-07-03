@@ -45,6 +45,7 @@ describe('api client mode selection', () => {
       fetchAnalyticsSummary,
       fetchFleet,
       fetchOpenAlerts,
+      inferV3Prediction,
       mockApiEnabled,
       setKillSwitch
     } = await import('./client');
@@ -56,6 +57,7 @@ describe('api client mode selection', () => {
     await setKillSwitch({ enabled: true }, 'mock-token');
     const status = await fetchAgentStatus('mock-token');
     const copilot = await askCopilot({ query: 'What should I inspect?' }, 'mock-token');
+    const prediction = await inferV3Prediction({ features: { temperature_rolling_mean_c: 5.5 } }, 'mock-token');
 
     expect(mockApiEnabled).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -65,5 +67,9 @@ describe('api client mode selection', () => {
     expect(analytics.totalDecisions).toBe(2);
     expect(status.killSwitchEnabled).toBe(true);
     expect(copilot.answer).toContain('What should I inspect?');
+    expect(prediction.predictionTargets.temperature_excursion_probability.explanation.topSignals[0].feature).toBe(
+      'temperature_rolling_mean_c'
+    );
+    expect(prediction.warning).toContain('Baseline synthetic reference inference only');
   });
 });

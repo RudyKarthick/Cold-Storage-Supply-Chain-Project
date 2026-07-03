@@ -1,0 +1,7 @@
+warehouses:
+  - warehouseId: wh-origin
+    facilityId: fac-origin
+    name: Origin Warehouse
+    temperatureZones:
+      - TEST
+    operatingStatus: ACTIVE

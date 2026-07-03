@@ -1,0 +1,46 @@
+# Fictional V3 Phase 5B predicted twin state fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Predicted twin states are synthetic/reference fixtures only.
+
+twinPredictedStates:
+  - predictionId: twin-pred-pharma-temp-001
+    twinId: twin-current-shp-pharma-001
+    shipmentId: shp-pharma-001
+    containerId: container-v3-pharma-001
+    predictionType: temperature_excursion_probability
+    predictionScore: 0.86
+    confidence: 0.74
+    timeHorizonHours: 1
+    productionData: false
+    trainingData: synthetic
+    explanationSummary: Severe weather delay, critical thermal trend, and high commodity sensitivity increase excursion probability.
+    recommendedOperatorReview: Review facility intervention and human approval before any action.
+
+  - predictionId: twin-pred-pharma-sla-001
+    twinId: twin-current-shp-pharma-001
+    shipmentId: shp-pharma-001
+    containerId: container-v3-pharma-001
+    predictionType: sla_breach_probability
+    predictionScore: 0.61
+    confidence: 0.65
+    timeHorizonHours: 2
+    productionData: false
+    trainingData: synthetic
+    explanationSummary: Hurricane disruption and critical SLA policy increase breach exposure.
+    recommendedOperatorReview: Review SLA recovery plan with operator.
+
+  - predictionId: twin-pred-frozen-delay-001
+    twinId: twin-future-shp-frozen-001
+    shipmentId: shp-frozen-grocery-001
+    containerId: container-v3-frozen-001
+    predictionType: telemetry_loss_probability
+    predictionScore: 0.33
+    confidence: 0.55
+    timeHorizonHours: 2
+    productionData: false
+    trainingData: synthetic
+    explanationSummary: Simulated delayed route includes one missing telemetry interval.
+    recommendedOperatorReview: Monitor telemetry continuity during simulated delay.

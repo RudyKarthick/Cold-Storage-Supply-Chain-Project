@@ -46,6 +46,8 @@ uv run mypy src/
 - `GET /health`
 - `GET /ready`
 - `GET /model/health`
+- `GET /v3/predictions/health`
+- `POST /v3/predictions/infer`
 - `POST /predict`
 
 ## Optional Local Model Loading
@@ -72,6 +74,32 @@ uses the deterministic runtime fallback. Internal artifact paths are not logged.
 path is configured and exists without exposing the path, loaded commodities, failed commodity loads,
 deterministic fallback status, artifact/model versions, and optional local registry metadata summary.
 
+## V3 Prediction Scaffold
+
+The V3 prediction runtime scaffold is disabled by default:
+
+```bash
+V3_PREDICTION_ENABLE=false
+```
+
+Optional local V3 artifact loading:
+
+```bash
+V3_PREDICTION_ENABLE=true
+V3_PREDICTION_ARTIFACT_PATH=/tmp/v3-prediction-baseline
+```
+
+When enabled, `GET /v3/predictions/health` reads the Phase 3E/3F baseline artifact metadata
+from `metrics.json`, `baseline_model.json`, and `feature_summary.json`. It reports whether artifacts
+loaded, synthetic/non-production metadata, available prediction targets, and fallback/inactive
+reasons.
+
+`POST /v3/predictions/infer` works only when V3 prediction is enabled and valid baseline artifacts
+are loaded. It returns synthetic baseline reference scores with deterministic rule-based explanation
+metadata for each target. The explanations are operator-review context only; they are not SHAP,
+learned attribution, or production ML explainability. This endpoint does not affect `/predict`, RUL
+fallback, risk, agent, or decision behavior.
+
 ## Current Limitations
 
 - The default runtime model is a deterministic fallback until MLflow/ONNX artifacts are configured.
@@ -89,3 +117,6 @@ deterministic fallback status, artifact/model versions, and optional local regis
 - Local promotion metadata in `training/model_registry.json` is advisory. Runtime continues to load
   only the configured artifact directory and does not automatically follow champion metadata.
 - `/model/health` intentionally avoids exposing internal filesystem paths.
+- `/v3/predictions/infer` is synthetic reference inference only. It is not production ML and is not
+  wired into decision automation. Its explanations describe deterministic baseline/reference logic
+  and submitted feature evidence only.

@@ -1,0 +1,13 @@
+package com.cco.bff.service.context;
+
+public enum CopilotIntent {
+    SHIPMENT_INQUIRY,
+    INCIDENT_INVESTIGATION,
+    PREDICTION_REQUEST,
+    RECOMMENDATION_REQUEST,
+    REPLAY_ANALYSIS,
+    FACILITY_INQUIRY,
+    LANE_INQUIRY,
+    CUSTOMER_INQUIRY,
+    GENERAL_KNOWLEDGE
+}

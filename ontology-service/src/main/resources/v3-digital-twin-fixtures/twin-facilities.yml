@@ -1,0 +1,64 @@
+# Fictional V3 Phase 5B facility twin fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Facility twin fixtures are fictional reference data only.
+
+twinFacilities:
+  - twinId: twin-facility-mia-air-cargo-current
+    twinType: CURRENT_STATE
+    facilityId: fac-mia-air-cargo
+    warehouseId: wh-mia-air-cold-zone
+    facilityType: AIR_CARGO_TRANSFER
+    location:
+      latitude: 25.7959
+      longitude: -80.2871
+      region: Miami-Dade reference geography
+    coldStorageCapability: AVAILABLE
+    operatingStatus: WEATHER_DELAYED
+    congestionStatus: MEDIUM
+    activeShipmentIds:
+      - shp-pharma-001
+    activeIncidentIds:
+      - inc-hurricane-pharma-001
+    unresolvedReferences: []
+
+  - twinId: twin-facility-doral-recovery-future
+    twinType: FUTURE_STATE
+    facilityId: fac-doral-warehouse
+    warehouseId: wh-doral-cold-storage
+    facilityType: TEMPERATURE_CONTROLLED_WAREHOUSE
+    location:
+      latitude: 25.8198
+      longitude: -80.3553
+      region: Miami-Dade reference geography
+    coldStorageCapability: AVAILABLE
+    operatingStatus: OPEN
+    congestionStatus: LOW
+    activeShipmentIds:
+      - shp-pharma-001
+    activeIncidentIds:
+      - inc-hurricane-pharma-001
+    simulation:
+      assumption: Emergency intake slot is available for fictional recovery scenario.
+      advisoryOnly: true
+    unresolvedReferences: []
+
+  - twinId: twin-facility-portmiami-current
+    twinType: CURRENT_STATE
+    facilityId: fac-portmiami-cold
+    warehouseId: wh-portmiami-cold
+    facilityType: SEAPORT_COLD_TRANSFER
+    location:
+      latitude: 25.7781
+      longitude: -80.1792
+      region: Miami-Dade reference geography
+    coldStorageCapability: AVAILABLE
+    operatingStatus: OPEN
+    congestionStatus: LOW
+    activeShipmentIds:
+      - shp-seafood-001
+    activeIncidentIds:
+      - inc-seafood-humidity-001
+    unresolvedReferences: []

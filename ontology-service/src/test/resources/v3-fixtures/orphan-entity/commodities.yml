@@ -1,0 +1,8 @@
+commodities:
+  - commodityId: cmd-unused
+    name: Unused Commodity
+    thermalProfileId: profile-unused
+    allowedTemperatureC:
+      min: 0.0
+      max: 4.0
+    sensitivityClass: HIGH

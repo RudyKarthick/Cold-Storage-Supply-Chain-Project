@@ -1,0 +1,15 @@
+shipments:
+  - shipmentId: shp-invalid-sla
+    customerId: cust-one
+    containerIds:
+      - container-test
+    commodityIds:
+      - cmd-test
+    slaPolicyId: sla-wrong-customer
+    laneId: lane-test
+    carrierId: car-test
+    originFacilityId: fac-origin
+    destinationFacilityId: fac-destination
+    plannedDeparture: "2026-07-15T13:00:00Z"
+    plannedArrival: "2026-07-15T14:00:00Z"
+    status: IN_TRANSIT

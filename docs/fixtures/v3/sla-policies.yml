@@ -1,0 +1,43 @@
+# Fictional V3 Phase 2B SLA policy fixtures.
+slaPolicies:
+  - slaPolicyId: sla-pharma-critical
+    name: Pharma Critical Cold Chain SLA
+    customerId: cust-biscayne-pharma
+    priority: HIGH
+    maxExcursionDurationMinutes: 10
+    responseTimeMinutes: 15
+    escalationRules:
+      - notifyRole: cold-chain-program-manager
+        afterMinutes: 5
+      - notifyRole: executive-escalation
+        afterMinutes: 15
+    notificationRules:
+      channels:
+        - console
+        - email
+
+  - slaPolicyId: sla-seafood-standard
+    name: Seafood Standard Freshness SLA
+    customerId: cust-atlantic-seafood
+    priority: STANDARD
+    maxExcursionDurationMinutes: 30
+    responseTimeMinutes: 45
+    escalationRules:
+      - notifyRole: operations-coordinator
+        afterMinutes: 30
+    notificationRules:
+      channels:
+        - console
+
+  - slaPolicyId: sla-frozen-grocery-standard
+    name: Frozen Grocery Standard SLA
+    customerId: cust-sunrise-grocery
+    priority: STANDARD
+    maxExcursionDurationMinutes: 45
+    responseTimeMinutes: 60
+    escalationRules:
+      - notifyRole: distribution-supervisor
+        afterMinutes: 45
+    notificationRules:
+      channels:
+        - console

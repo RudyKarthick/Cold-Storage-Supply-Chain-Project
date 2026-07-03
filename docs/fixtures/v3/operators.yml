@@ -1,0 +1,22 @@
+# Fictional V3 Phase 2B operator fixtures.
+operators:
+  - operatorId: op-miami-dispatch-1
+    displayName: Miami Dispatch Operator 1
+    role: DISPATCH_OPERATOR
+    team: Miami-Dade Cold Chain Operations
+    permissionProfile: HITL_APPROVER
+    region: Miami-Dade
+
+  - operatorId: op-miami-supervisor-1
+    displayName: Miami Operations Supervisor 1
+    role: OPERATIONS_SUPERVISOR
+    team: Miami-Dade Cold Chain Operations
+    permissionProfile: ESCALATION_APPROVER
+    region: Miami-Dade
+
+  - operatorId: op-quality-review-1
+    displayName: Quality Review Operator 1
+    role: QUALITY_REVIEW
+    team: Product Quality
+    permissionProfile: READ_ONLY_REVIEWER
+    region: Miami-Dade

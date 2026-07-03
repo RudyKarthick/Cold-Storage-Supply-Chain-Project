@@ -1,4 +1,14 @@
-type Page = 'fleet' | 'alerts' | 'agent' | 'analytics' | 'copilot' | 'kill-switch';
+type Page =
+  | 'fleet'
+  | 'alerts'
+  | 'agent'
+  | 'analytics'
+  | 'domain-context'
+  | 'v3-digital-twin'
+  | 'v3-predictions'
+  | 'v3-recommendations'
+  | 'copilot'
+  | 'kill-switch';
 
 interface NavRailProps {
   activePage: Page;
@@ -10,6 +20,10 @@ const items: Array<{ page: Page; label: string }> = [
   { page: 'alerts', label: 'Alerts' },
   { page: 'agent', label: 'Agent Decisions' },
   { page: 'analytics', label: 'Analytics' },
+  { page: 'domain-context', label: 'V3 Context' },
+  { page: 'v3-digital-twin', label: 'V3 Digital Twin' },
+  { page: 'v3-predictions', label: 'V3 Predictions' },
+  { page: 'v3-recommendations', label: 'V3 Recommendations' },
   { page: 'copilot', label: 'Copilot' },
   { page: 'kill-switch', label: 'Kill-Switch' }
 ];

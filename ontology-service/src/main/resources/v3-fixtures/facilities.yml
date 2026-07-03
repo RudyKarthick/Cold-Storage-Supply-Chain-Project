@@ -1,0 +1,63 @@
+# Fictional V3 Phase 2B Miami-Dade reference facility fixtures.
+facilities:
+  - facilityId: fac-mia-air-cargo
+    name: MIA Cold Air Cargo Transfer
+    facilityType: AIRPORT_CARGO
+    region: Miami-Dade
+    location:
+      lat: 25.7959
+      lon: -80.2870
+    capabilities:
+      - pharma-cold-chain
+      - reefer-staging
+      - customs-handoff
+    notes: Fictional airport cargo facility near Miami International Airport.
+
+  - facilityId: fac-portmiami-cold
+    name: PortMiami Reefer Yard
+    facilityType: SEAPORT
+    region: Miami-Dade
+    location:
+      lat: 25.7743
+      lon: -80.1703
+    capabilities:
+      - reefer-plug-monitoring
+      - seafood-crossdock
+    notes: Fictional seaport cold-chain handoff site.
+
+  - facilityId: fac-doral-warehouse
+    name: Doral Temperature-Controlled Warehouse
+    facilityType: WAREHOUSE
+    region: Miami-Dade
+    location:
+      lat: 25.8195
+      lon: -80.3553
+    capabilities:
+      - pharma-storage
+      - frozen-storage
+      - qa-hold
+    notes: Fictional warehouse facility.
+
+  - facilityId: fac-medley-crossdock
+    name: Medley Cold Cross-Dock
+    facilityType: CROSS_DOCK
+    region: Miami-Dade
+    location:
+      lat: 25.8507
+      lon: -80.3264
+    capabilities:
+      - seafood-transfer
+      - grocery-transfer
+    notes: Fictional cross-dock facility.
+
+  - facilityId: fac-homestead-grocery-dc
+    name: Homestead Grocery DC
+    facilityType: DISTRIBUTION_CENTER
+    region: Miami-Dade
+    location:
+      lat: 25.4687
+      lon: -80.4776
+    capabilities:
+      - frozen-receiving
+      - grocery-distribution
+    notes: Fictional grocery distribution center.

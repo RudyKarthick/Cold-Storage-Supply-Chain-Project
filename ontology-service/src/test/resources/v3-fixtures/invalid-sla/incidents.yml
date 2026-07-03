@@ -1,0 +1,12 @@
+incidents:
+  - incidentId: inc-invalid-sla
+    customerId: cust-one
+    shipmentId: shp-invalid-sla
+    containerId: container-test
+    laneId: lane-test
+    facilityId: fac-origin
+    carrierId: car-test
+    slaPolicyId: sla-wrong-customer
+    status: OPEN
+    severity: WARNING
+    openedAt: "2026-07-15T13:10:00Z"

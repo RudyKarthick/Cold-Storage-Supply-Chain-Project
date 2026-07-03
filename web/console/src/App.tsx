@@ -5,13 +5,27 @@ import { AgentDecisionsPage } from './pages/AgentDecisionsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { CopilotPage } from './pages/CopilotPage';
+import { DomainContextPage } from './pages/DomainContextPage';
 import { FleetViewPage } from './pages/FleetViewPage';
 import { KillSwitchPage } from './pages/KillSwitchPage';
+import { V3DigitalTwinPage } from './pages/V3DigitalTwinPage';
+import { V3PredictionsPage } from './pages/V3PredictionsPage';
+import { V3RecommendationsPage } from './pages/V3RecommendationsPage';
 import { useAuth } from './auth/AuthProvider';
 import { mockApiEnabled, mockLiveEnabled } from './api/client';
 import { useMockLiveSimulation } from './api/useMockLiveSimulation';
 
-type Page = 'fleet' | 'alerts' | 'agent' | 'analytics' | 'copilot' | 'kill-switch';
+type Page =
+  | 'fleet'
+  | 'alerts'
+  | 'agent'
+  | 'analytics'
+  | 'domain-context'
+  | 'v3-digital-twin'
+  | 'v3-predictions'
+  | 'v3-recommendations'
+  | 'copilot'
+  | 'kill-switch';
 
 export default function App() {
   const auth = useAuth();
@@ -49,6 +63,10 @@ export default function App() {
         {page === 'alerts' ? <AlertsPage token={auth.token} /> : null}
         {page === 'agent' ? <AgentDecisionsPage token={auth.token} /> : null}
         {page === 'analytics' ? <AnalyticsPage token={auth.token} /> : null}
+        {page === 'domain-context' ? <DomainContextPage token={auth.token} /> : null}
+        {page === 'v3-digital-twin' ? <V3DigitalTwinPage token={auth.token} /> : null}
+        {page === 'v3-predictions' ? <V3PredictionsPage token={auth.token} /> : null}
+        {page === 'v3-recommendations' ? <V3RecommendationsPage token={auth.token} /> : null}
         {page === 'copilot' ? <CopilotPage token={auth.token} /> : null}
         {page === 'kill-switch' ? <KillSwitchPage token={auth.token} /> : null}
       </div>

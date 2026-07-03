@@ -1,0 +1,32 @@
+# Fictional V3 Phase 2B customer fixtures for Miami-Dade reference planning.
+# These are not real customers and are not loaded by runtime services.
+customers:
+  - customerId: cust-biscayne-pharma
+    name: Biscayne Clinical Supply
+    priority: HIGH
+    segment: PHARMACEUTICAL
+    defaultSlaPolicyId: sla-pharma-critical
+    contactPolicy:
+      primaryRole: cold-chain-program-manager
+      escalationMinutes: 15
+    notes: Fictional high-priority pharmaceutical customer.
+
+  - customerId: cust-atlantic-seafood
+    name: Atlantic Reef Seafood Co.
+    priority: STANDARD
+    segment: SEAFOOD
+    defaultSlaPolicyId: sla-seafood-standard
+    contactPolicy:
+      primaryRole: operations-coordinator
+      escalationMinutes: 45
+    notes: Fictional seafood distributor.
+
+  - customerId: cust-sunrise-grocery
+    name: Sunrise Grocery Distribution
+    priority: STANDARD
+    segment: GROCERY_FROZEN
+    defaultSlaPolicyId: sla-frozen-grocery-standard
+    contactPolicy:
+      primaryRole: distribution-supervisor
+      escalationMinutes: 60
+    notes: Fictional grocery and frozen-food customer.

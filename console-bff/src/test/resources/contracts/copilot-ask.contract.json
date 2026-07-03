@@ -1,6 +1,20 @@
 {
   "endpoint": "POST /api/bff/copilot/ask",
-  "requiredTopLevelFields": ["contextEnrichment"],
+  "requiredTopLevelFields": [
+    "contextEnrichment",
+    "detectedIntent",
+    "contextBundleSummary",
+    "coverageScore",
+    "missingContext",
+    "groundingReadiness",
+    "fixtureMetadata",
+    "contextWarnings",
+    "operationalBrief",
+    "operationalBriefAvailable",
+    "operationalBriefWarnings",
+    "operationalBriefEvidence",
+    "operationalBriefLimitations"
+  ],
   "optionalTopLevelFields": ["answer", "citedChunks", "citations", "sources", "insufficientContext", "insufficient_context"],
   "arrayFields": ["citedChunks", "citations", "sources"],
   "contextEnrichment": {

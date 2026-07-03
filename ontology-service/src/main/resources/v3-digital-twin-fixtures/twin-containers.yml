@@ -1,0 +1,133 @@
+# Fictional V3 Phase 5B container twin fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Container twin fixtures are fictional reference data only.
+
+twinContainers:
+  - twinId: twin-container-pharma-current
+    twinType: CURRENT_STATE
+    containerId: container-v3-pharma-001
+    shipmentId: shp-pharma-001
+    deviceIds:
+      - device-v3-pharma-001
+    stateTimestamp: "2026-07-15T13:28:00Z"
+    currentLocation:
+      latitude: 25.7959
+      longitude: -80.2871
+      label: Fictional MIA-to-Doral lane waypoint
+    temperatureState:
+      currentC: 9.4
+      setpointMinC: 2.0
+      setpointMaxC: 8.0
+      trend: RISING
+    humidityState:
+      currentPercent: 91.0
+      trend: RISING
+    doorState: CLOSED
+    batteryState:
+      voltage: 3.74
+      trend: STABLE
+    telemetryContinuity:
+      packetFrequencySeconds: 60
+      missingIntervalCount: 0
+      duplicateCount: 0
+    riskState: CRITICAL
+    lastSeenAt: "2026-07-15T13:28:00Z"
+    unresolvedReferences: []
+
+  - twinId: twin-container-pharma-future-recovery
+    twinType: FUTURE_STATE
+    containerId: container-v3-pharma-001
+    shipmentId: shp-pharma-001
+    deviceIds:
+      - device-v3-pharma-001
+    stateTimestamp: "2026-07-15T13:48:00Z"
+    currentLocation:
+      latitude: 25.8198
+      longitude: -80.3553
+      label: Fictional Doral recovery waypoint
+    temperatureState:
+      currentC: 6.1
+      setpointMinC: 2.0
+      setpointMaxC: 8.0
+      trend: RECOVERING
+    humidityState:
+      currentPercent: 86.0
+      trend: NORMALIZING
+    doorState: CLOSED
+    batteryState:
+      voltage: 3.72
+      trend: STABLE
+    telemetryContinuity:
+      packetFrequencySeconds: 60
+      missingIntervalCount: 0
+      duplicateCount: 0
+    riskState: WARNING
+    simulation: true
+    lastSeenAt: "2026-07-15T13:48:00Z"
+    unresolvedReferences: []
+
+  - twinId: twin-container-seafood-current
+    twinType: CURRENT_STATE
+    containerId: container-v3-seafood-001
+    shipmentId: shp-seafood-001
+    deviceIds:
+      - device-v3-seafood-001
+    stateTimestamp: "2026-07-15T15:55:00Z"
+    currentLocation:
+      latitude: 25.7781
+      longitude: -80.1792
+      label: Fictional PortMiami handoff
+    temperatureState:
+      currentC: 1.8
+      setpointMinC: 0.0
+      setpointMaxC: 4.0
+      trend: STABLE
+    humidityState:
+      currentPercent: 94.5
+      trend: HIGH
+    doorState: RECENTLY_OPENED
+    batteryState:
+      voltage: 3.81
+      trend: STABLE
+    telemetryContinuity:
+      packetFrequencySeconds: 60
+      missingIntervalCount: 0
+      duplicateCount: 0
+    riskState: WARNING
+    lastSeenAt: "2026-07-15T15:55:00Z"
+    unresolvedReferences: []
+
+  - twinId: twin-container-frozen-future-delay
+    twinType: FUTURE_STATE
+    containerId: container-v3-frozen-001
+    shipmentId: shp-frozen-grocery-001
+    deviceIds:
+      - device-v3-frozen-001
+    stateTimestamp: "2026-07-15T18:50:00Z"
+    currentLocation:
+      latitude: 25.6478
+      longitude: -80.3995
+      label: Fictional delayed Homestead route waypoint
+    temperatureState:
+      currentC: -17.1
+      setpointMinC: -22.0
+      setpointMaxC: -15.0
+      trend: STABLE
+    humidityState:
+      currentPercent: 72.0
+      trend: STABLE
+    doorState: CLOSED
+    batteryState:
+      voltage: 3.78
+      trend: SLOW_DISCHARGE
+    telemetryContinuity:
+      packetFrequencySeconds: 60
+      missingIntervalCount: 1
+      duplicateCount: 0
+    riskState: WARNING
+    simulation: true
+    lastSeenAt: "2026-07-15T18:50:00Z"
+    unresolvedReferences: []

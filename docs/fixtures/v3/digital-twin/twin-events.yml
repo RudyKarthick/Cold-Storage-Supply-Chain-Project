@@ -1,0 +1,77 @@
+# Fictional V3 Phase 5B incident/twin timeline fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Twin timeline fixtures are fictional reference data only.
+
+twinEvents:
+  - eventId: twin-event-pharma-001
+    twinId: twin-current-shp-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    sequence: 1
+    timestamp: "2026-07-15T13:18:00Z"
+    eventType: TELEMETRY_OBSERVED
+    entityType: CONTAINER
+    entityId: container-v3-pharma-001
+    summary: Temperature rose above the allowed pharma range.
+    source: fixture
+
+  - eventId: twin-event-pharma-002
+    twinId: twin-current-shp-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    sequence: 2
+    timestamp: "2026-07-15T13:22:00Z"
+    eventType: RISK_TRANSITION
+    entityType: RISK_STATE
+    entityId: risk-v3-pharma-critical-001
+    riskBefore: WARNING
+    riskAfter: CRITICAL
+    summary: Risk transitioned to critical during severe weather handoff.
+    source: fixture
+
+  - eventId: twin-event-pharma-003
+    twinId: twin-current-shp-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    sequence: 3
+    timestamp: "2026-07-15T13:23:00Z"
+    eventType: DECISION_RECORDED
+    entityType: DECISION
+    entityId: decision-v3-pharma-001
+    summary: Historical decision requested operator warning.
+    source: fixture
+
+  - eventId: twin-event-pharma-004
+    twinId: twin-current-shp-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    sequence: 4
+    timestamp: "2026-07-15T13:24:00Z"
+    eventType: ADVISORY_RECOMMENDATION
+    entityType: RECOMMENDATION
+    entityId: twin-rec-pharma-facility-handoff
+    summary: Advisory recommendation suggests facility cold-storage handoff.
+    source: fixture
+
+  - eventId: twin-event-pharma-005
+    twinId: twin-future-shp-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    sequence: 5
+    timestamp: "2026-07-15T13:48:00Z"
+    eventType: SIMULATED_RECOVERY
+    entityType: CONTAINER
+    entityId: container-v3-pharma-001
+    riskBefore: CRITICAL
+    riskAfter: WARNING
+    summary: Future-state simulation shows temperature recovery after facility intervention.
+    source: fixture
+
+  - eventId: twin-event-seafood-001
+    twinId: twin-current-shp-seafood-001
+    incidentId: inc-seafood-humidity-001
+    sequence: 1
+    timestamp: "2026-07-15T15:51:00Z"
+    eventType: HUMIDITY_WARNING
+    entityType: CONTAINER
+    entityId: container-v3-seafood-001
+    summary: Seafood humidity warning during normal seaport route.
+    source: fixture

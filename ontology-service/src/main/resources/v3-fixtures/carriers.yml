@@ -1,0 +1,32 @@
+# Fictional V3 Phase 2B carrier fixtures.
+carriers:
+  - carrierId: car-everglades-coldline
+    name: Everglades ColdLine Transport
+    mode: TRUCK
+    serviceRegion: South Florida
+    contactPolicy:
+      dispatchRole: reefer-dispatch
+      escalationMinutes: 20
+    performanceTags:
+      - pharma-qualified
+      - hurricane-response-trained
+
+  - carrierId: car-biscayne-reef-logistics
+    name: Biscayne Reef Logistics
+    mode: TRUCK
+    serviceRegion: South Florida
+    contactPolicy:
+      dispatchRole: seafood-dispatch
+      escalationMinutes: 30
+    performanceTags:
+      - seafood-specialist
+
+  - carrierId: car-palmetto-freight
+    name: Palmetto Frozen Freight
+    mode: TRUCK
+    serviceRegion: South Florida
+    contactPolicy:
+      dispatchRole: grocery-dispatch
+      escalationMinutes: 45
+    performanceTags:
+      - frozen-grocery

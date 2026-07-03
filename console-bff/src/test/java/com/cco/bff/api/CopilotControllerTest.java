@@ -23,10 +23,16 @@ class CopilotControllerTest {
 
         JsonNode response = controller.ask(request);
 
-        assertThat(knowledgeClient.request).isEqualTo(request);
+        assertThat(knowledgeClient.request.path("query").asText()).isEqualTo("What containers require action?");
+        assertThat(knowledgeClient.request.path("topK").asInt()).isEqualTo(3);
         assertThat(response.path("answer").asText()).isEqualTo("Use the cited SOP.");
         assertThat(response.path("citedChunks").get(0).path("citation").asText()).isEqualTo("sop.md#L1");
-        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("NOT_PROVIDED");
+        assertThat(response.path("detectedIntent").asText()).isEqualTo("SHIPMENT_INQUIRY");
+        assertThat(response.path("groundingReadiness").asText()).isEqualTo("READY");
+        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("AVAILABLE");
+        assertThat(response.path("operationalBriefAvailable").asBoolean()).isFalse();
+        assertThat(response.path("operationalBrief").path("situationSummary").path("summary").asText())
+                .contains("No useful operational context");
     }
 
     @Test
@@ -57,11 +63,21 @@ class CopilotControllerTest {
         assertThat(knowledgeClient.request.has("customerId")).isFalse();
         assertThat(knowledgeClient.request.has("transportLaneId")).isFalse();
         assertThat(knowledgeClient.request.path("query").asText()).isEqualTo("What policy applies?");
-        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("NOT_SUPPORTED_YET");
+        assertThat(response.path("detectedIntent").asText()).isEqualTo("FACILITY_INQUIRY");
+        assertThat(response.path("coverageScore").asDouble()).isGreaterThan(0.0);
+        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("AVAILABLE");
         assertThat(response.path("contextEnrichment").path("metadataStatus").asText()).isEqualTo("AVAILABLE");
-        assertThat(response.path("contextEnrichment").path("metadata").path("customerPriority").path("priority").asText())
-                .isEqualTo("CRITICAL");
-        assertThat(ontologyClient.customerPriorityId).isEqualTo("customer-hospital-1");
+        assertThat(response.path("contextBundleSummary").path("digitalTwin").path("status").asText()).isEqualTo("AVAILABLE");
+        assertThat(response.path("fixtureMetadata").path("fixtureBacked").asBoolean()).isTrue();
+        assertThat(response.path("operationalBriefAvailable").asBoolean()).isTrue();
+        assertThat(response.path("operationalBrief").path("situationSummary").path("summary").asText())
+                .contains("Detected FACILITY_INQUIRY");
+        assertThat(response.path("operationalBrief").path("operatorReviewNotes").toString())
+                .contains("Knowledge-service citations still determine");
+        assertThat(response.path("operationalBriefEvidence").toString()).contains("customerId");
+        assertThat(response.path("operationalBriefEvidence").toString()).contains("laneId");
+        assertThat(response.path("operationalBriefWarnings").toString()).contains("fixture-backed reference data");
+        assertThat(response.path("operationalBriefLimitations").toString()).contains("does not make uncited answers grounded");
         assertThat(ontologyClient.laneId).isEqualTo("lane-sfo-lax");
     }
 
@@ -75,9 +91,12 @@ class CopilotControllerTest {
         JsonNode response = controller.ask(request);
 
         assertThat(response.path("answer").asText()).isEqualTo("Use the cited SOP.");
-        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("NOT_SUPPORTED_YET");
-        assertThat(response.path("contextEnrichment").path("metadataStatus").asText()).isEqualTo("UNAVAILABLE");
-        assertThat(response.path("contextEnrichment").path("availableLookups").asInt()).isZero();
+        assertThat(response.path("contextEnrichment").path("status").asText()).isEqualTo("PARTIAL");
+        assertThat(response.path("contextEnrichment").path("metadataStatus").asText()).isEqualTo("PARTIAL");
+        assertThat(response.path("contextEnrichment").path("availableLookups").asInt()).isEqualTo(1);
+        assertThat(response.path("missingContext")).isNotEmpty();
+        assertThat(response.path("operationalBriefAvailable").asBoolean()).isFalse();
+        assertThat(response.path("operationalBriefWarnings").toString()).contains("unavailable");
     }
 
     private static class CapturingKnowledgeClient implements KnowledgeClient {
@@ -102,7 +121,6 @@ class CopilotControllerTest {
     private static class CapturingOntologyClient implements OntologyClient {
         private final ObjectMapper objectMapper = new ObjectMapper();
         private boolean available = true;
-        private String customerPriorityId;
         private String laneId;
 
         @Override
@@ -112,7 +130,6 @@ class CopilotControllerTest {
 
         @Override
         public JsonNode customerPriority(String customerId) {
-            this.customerPriorityId = customerId;
             if (!available) {
                 throw new IllegalStateException("ontology unavailable");
             }
@@ -158,6 +175,34 @@ class CopilotControllerTest {
                 throw new IllegalStateException("ontology unavailable");
             }
             return object("warehouseId", warehouseId);
+        }
+
+        @Override
+        public JsonNode v3CustomerImpact(String customerId) {
+            if (!available) {
+                throw new IllegalStateException("ontology unavailable");
+            }
+            return fixtureResponse("customerId", customerId);
+        }
+
+        @Override
+        public JsonNode v3DigitalTwinLane(String laneId) {
+            this.laneId = laneId;
+            if (!available) {
+                throw new IllegalStateException("ontology unavailable");
+            }
+            return fixtureResponse("laneId", laneId);
+        }
+
+        private JsonNode fixtureResponse(String field, String value) {
+            var response = objectMapper.createObjectNode();
+            response.set("metadata", objectMapper.createObjectNode()
+                    .put("fixtureBacked", true)
+                    .put("productionData", false)
+                    .put("source", "docs/fixtures/v3")
+                    .put("warning", "V3 domain context is fixture-backed reference data only."));
+            response.set("data", object(field, value));
+            return response;
         }
 
         private JsonNode object(String field, String value) {

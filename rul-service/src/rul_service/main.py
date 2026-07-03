@@ -17,6 +17,10 @@ from rul_service.inference.baseline_artifact_loader import (
     LocalBaselineArtifactLoader,
     MissingArtifactPathStatusProvider,
 )
+from rul_service.inference.v3_prediction_artifact_status import (
+    DisabledV3PredictionStatusProvider,
+    V3PredictionArtifactStatusProvider,
+)
 from rul_service.messaging.consumer import FeatureConsumer
 from rul_service.messaging.producer import KafkaPredictionPublisher
 from rul_service.observability import configure_logging
@@ -70,6 +74,18 @@ def model_status_provider_from_settings(settings: object, model: ModelPort) -> o
     return DisabledModelStatusProvider(registry_metadata_summary)
 
 
+def v3_prediction_status_provider_from_settings(settings: object) -> object:
+    if not bool(getattr(settings, "v3_prediction_enable", False)):
+        LOGGER.info("V3 prediction scaffold disabled")
+        return DisabledV3PredictionStatusProvider()
+    artifact_path = getattr(settings, "v3_prediction_artifact_path", None)
+    if not artifact_path:
+        LOGGER.warning("V3 prediction scaffold inactive reason=artifact_path_not_configured")
+        return V3PredictionArtifactStatusProvider(None)
+    LOGGER.info("V3 prediction scaffold enabled; loading artifact metadata")
+    return V3PredictionArtifactStatusProvider(Path(str(artifact_path)))
+
+
 def registry_summary(registry_path: object) -> dict[str, object] | None:
     if not registry_path:
         return None
@@ -117,6 +133,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     model = runtime_model_from_settings(settings)
     app.state.rul_calculator = RulCalculator(model, IrreversibilityGuard())
     app.state.model_status_provider = model_status_provider_from_settings(settings, model)
+    app.state.v3_prediction_status_provider = v3_prediction_status_provider_from_settings(settings)
     app.state.kafka_consumer = None
 
     if settings.consumer_enabled:

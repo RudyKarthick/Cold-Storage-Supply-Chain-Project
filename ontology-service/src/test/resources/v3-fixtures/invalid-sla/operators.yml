@@ -1,0 +1,6 @@
+operators:
+  - operatorId: op-test
+    displayName: Test Operator
+    role: TEST
+    permissionProfile: TEST
+    region: Test

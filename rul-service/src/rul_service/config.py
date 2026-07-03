@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,17 @@ class Settings(BaseSettings):
     enable_model_loading: bool = False
     model_artifact_path: str | None = None
     model_registry_metadata_path: str | None = None
+    v3_prediction_enable: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("V3_PREDICTION_ENABLE", "RUL_V3_PREDICTION_ENABLE"),
+    )
+    v3_prediction_artifact_path: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "V3_PREDICTION_ARTIFACT_PATH",
+            "RUL_V3_PREDICTION_ARTIFACT_PATH",
+        ),
+    )
     consumer_enabled: bool = False
     min_history_hours: float = Field(default=1.0, ge=0)
 

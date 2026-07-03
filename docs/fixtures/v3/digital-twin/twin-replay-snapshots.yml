@@ -1,0 +1,41 @@
+# Fictional V3 Phase 5B replay twin snapshot fixtures.
+metadata:
+  fixtureBacked: true
+  productionData: false
+  source: docs/fixtures/v3/digital-twin
+  warning: Replay twin snapshots are fictional dry-run/reference data only.
+
+twinReplaySnapshots:
+  - replaySnapshotId: twin-replay-snapshot-pharma-001
+    twinId: twin-replay-shp-pharma-001
+    replayRunId: replay-v3-hurricane-pharma-001
+    incidentId: inc-hurricane-pharma-001
+    shipmentId: shp-pharma-001
+    containerId: container-v3-pharma-001
+    replayType: HISTORICAL_FIXTURE_REPLAY
+    replayStatus: DRY_RUN_ACCEPTED
+    historicalDecision: WARN_OPERATOR
+    currentAdvisoryRecommendation: FACILITY_COLD_STORAGE_HANDOFF
+    difference: Advisory recommendation adds facility handoff context but remains non-executing.
+    confidence: 0.82
+    historyMutated: false
+    advisoryOnly: true
+    payloadSchemaChanged: false
+    comparisonSummary: Historical decision warned the operator; advisory twin recommends reviewing Doral cold-storage handoff.
+
+  - replaySnapshotId: twin-replay-snapshot-seafood-001
+    twinId: twin-current-shp-seafood-001
+    replayRunId: replay-v3-seafood-humidity-001
+    incidentId: inc-seafood-humidity-001
+    shipmentId: shp-seafood-001
+    containerId: container-v3-seafood-001
+    replayType: HUMIDITY_WARNING_FIXTURE_REPLAY
+    replayStatus: DRY_RUN_ACCEPTED
+    historicalDecision: WATCH
+    currentAdvisoryRecommendation: MONITOR_ONLY
+    difference: Advisory recommendation aligns with watch-level monitoring.
+    confidence: 0.67
+    historyMutated: false
+    advisoryOnly: true
+    payloadSchemaChanged: false
+    comparisonSummary: Replay confirms warning-level humidity incident remains monitoring-oriented.

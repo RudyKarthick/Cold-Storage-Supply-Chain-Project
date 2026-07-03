@@ -10,6 +10,10 @@ public interface AgentClient {
 
     JsonNode decisions(MultiValueMap<String, String> queryParams);
 
+    default JsonNode v3Recommendations(JsonNode request) {
+        throw new UnsupportedOperationException("V3 recommendations are not implemented by this agent client");
+    }
+
     Object setKillSwitch(KillSwitchRequest request);
 
     Object approve(String decisionId);

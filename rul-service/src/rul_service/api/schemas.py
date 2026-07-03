@@ -127,3 +127,10 @@ class RulPredictionOut(BaseModel):
             flags=prediction.flags,
             explanation=dict(prediction.explanation) if prediction.explanation else None,
         )
+
+
+class V3PredictionInferIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    features: dict[str, float] = Field(default_factory=dict)
+    time_horizon_hours: float | None = Field(default=None, ge=0)

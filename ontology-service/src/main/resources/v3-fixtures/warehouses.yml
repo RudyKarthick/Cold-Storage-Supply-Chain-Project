@@ -1,0 +1,50 @@
+# Fictional V3 Phase 2B warehouse fixtures.
+warehouses:
+  - warehouseId: wh-doral-pharma-zone-a
+    facilityId: fac-doral-warehouse
+    name: Doral Pharma Zone A
+    temperatureZones:
+      - 2C_TO_8C
+    capacityClass: MEDIUM
+    operatingStatus: ACTIVE
+
+  - warehouseId: wh-doral-frozen-zone-b
+    facilityId: fac-doral-warehouse
+    name: Doral Frozen Zone B
+    temperatureZones:
+      - MINUS_25C_TO_MINUS_18C
+    capacityClass: LARGE
+    operatingStatus: ACTIVE
+
+  - warehouseId: wh-homestead-frozen-receiving
+    facilityId: fac-homestead-grocery-dc
+    name: Homestead Frozen Receiving
+    temperatureZones:
+      - MINUS_25C_TO_MINUS_18C
+    capacityClass: LARGE
+    operatingStatus: ACTIVE
+
+  - warehouseId: wh-mia-air-cold-zone
+    facilityId: fac-mia-air-cargo
+    name: MIA Air Cargo Cold Zone
+    temperatureZones:
+      - 2C_TO_8C
+    capacityClass: SMALL
+    operatingStatus: ACTIVE
+
+  - warehouseId: wh-doral-cold-storage
+    facilityId: fac-doral-warehouse
+    name: Doral Cold Storage Intake
+    temperatureZones:
+      - 2C_TO_8C
+      - MINUS_25C_TO_MINUS_18C
+    capacityClass: MEDIUM
+    operatingStatus: ACTIVE
+
+  - warehouseId: wh-portmiami-cold
+    facilityId: fac-portmiami-cold
+    name: PortMiami Cold Transfer Zone
+    temperatureZones:
+      - 0C_TO_4C
+    capacityClass: MEDIUM
+    operatingStatus: ACTIVE

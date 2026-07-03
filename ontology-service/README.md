@@ -39,6 +39,18 @@ V2 metadata and business-rule lookup APIs:
 - `GET /business-rules/sla-policies`
 - `GET /business-rules/sla-policies/{policyId}`
 
+V3 fixture-backed Digital Twin APIs:
+
+- `GET /v3/digital-twin/shipments/{shipmentId}`
+- `GET /v3/digital-twin/shipments/{shipmentId}/timeline`
+- `GET /v3/digital-twin/lanes/{laneId}`
+- `GET /v3/digital-twin/replay-snapshots/{replaySnapshotId}`
+
+The Digital Twin APIs are read-only and fixture-backed. They load validated classpath copies of
+`docs/fixtures/v3/digital-twin/`, return `fixtureBacked=true`, `productionData=false`, and do not
+change decision, risk, RUL, telemetry, agent, replay, or analytics behavior. Missing IDs return
+clean `404` responses; fixture loading failures return clean unavailable responses.
+
 Configuration-backed metadata lives in:
 
 - `src/main/resources/facilities.yml`

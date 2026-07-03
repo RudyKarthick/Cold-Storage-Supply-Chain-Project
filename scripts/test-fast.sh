@@ -32,6 +32,18 @@ section "Telemetry simulator unit tests"
 cd "${ROOT_DIR}"
 python3 -m unittest discover -s deploy/simulator/tests
 
+section "V3 prediction fixture validation"
+cd "${ROOT_DIR}"
+python3 scripts/validate_v3_prediction_fixtures.py
+python3 -m unittest scripts/test_v3_prediction_fixture_validation.py
+
+section "V3 prediction baseline trainer tests"
+cd "${ROOT_DIR}"
+python3 -m unittest scripts/test_v3_prediction_baseline.py
+python3 -m unittest scripts/test_v3_prediction_artifact_validation.py scripts/test_v3_prediction_promotion.py
+python3 -m unittest scripts/test_v3_prediction_replay_validation.py
+python3 -m unittest scripts/test_v3_prediction_governance_report.py
+
 section "Console component tests"
 cd "${ROOT_DIR}/web/console"
 if [[ -x "${NVM_NODE}" ]]; then

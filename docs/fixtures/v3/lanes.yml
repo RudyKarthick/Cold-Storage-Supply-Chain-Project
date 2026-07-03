@@ -1,0 +1,40 @@
+# Fictional V3 Phase 2B transport lane fixtures.
+transportLanes:
+  - laneId: lane-mia-air-doral-pharma
+    name: MIA Air Cargo to Doral Pharma Warehouse
+    originFacilityId: fac-mia-air-cargo
+    destinationFacilityId: fac-doral-warehouse
+    defaultCarrierId: car-everglades-coldline
+    mode: TRUCK
+    expectedDurationMinutes: 55
+    handoffFacilityIds:
+      - fac-medley-crossdock
+    riskTags:
+      - airport-handoff
+      - severe-weather-sensitive
+      - high-value-pharma
+
+  - laneId: lane-portmiami-medley-seafood
+    name: PortMiami to Medley Seafood Cross-Dock
+    originFacilityId: fac-portmiami-cold
+    destinationFacilityId: fac-medley-crossdock
+    defaultCarrierId: car-biscayne-reef-logistics
+    mode: TRUCK
+    expectedDurationMinutes: 40
+    handoffFacilityIds: []
+    riskTags:
+      - seaport-handoff
+      - high-humidity
+      - seafood-freshness
+
+  - laneId: lane-doral-homestead-frozen
+    name: Doral Warehouse to Homestead Grocery DC
+    originFacilityId: fac-doral-warehouse
+    destinationFacilityId: fac-homestead-grocery-dc
+    defaultCarrierId: car-palmetto-freight
+    mode: TRUCK
+    expectedDurationMinutes: 75
+    handoffFacilityIds: []
+    riskTags:
+      - frozen-grocery
+      - regional-distribution

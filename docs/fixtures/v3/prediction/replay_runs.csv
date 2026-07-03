@@ -1,0 +1,7 @@
+replayRunId,scenarioId,startedAt,entrypoint,fixtureBacked,productionData,incidentId,shipmentId,containerId,result,eventCount,dryRun,simulatorSeed,scenarioType,dataOrigin
+replay-pred-normal-001,scenario-pred-normal-journey,2026-08-10T13:10:00Z,mqtt,true,false,,shp-pred-normal-001,container-pred-normal-001,DRY_RUN_ACCEPTED,30,true,3101,normal_journey,SIMULATED
+replay-pred-warning-001,scenario-pred-warning-temp-rise,2026-08-10T13:11:00Z,mqtt,true,false,inc-pred-warning-001,shp-pred-warning-001,container-pred-warning-001,DRY_RUN_ACCEPTED,30,true,3102,temperature_warning,SIMULATED
+replay-pred-critical-001,scenario-pred-critical-excursion,2026-08-10T13:12:00Z,mqtt,true,false,inc-pred-critical-001,shp-pred-critical-001,container-pred-critical-001,DRY_RUN_ACCEPTED,30,true,3103,temperature_excursion,SIMULATED
+replay-pred-recovered-001,scenario-pred-recovery-workflow,2026-08-10T13:13:00Z,mqtt,true,false,inc-pred-recovered-001,shp-pred-recovered-001,container-pred-recovered-001,DRY_RUN_ACCEPTED,30,true,3104,recovery,SIMULATED
+replay-pred-sla-risk-001,scenario-pred-sla-delay,2026-08-10T13:14:00Z,mqtt,true,false,inc-pred-sla-risk-001,shp-pred-sla-risk-001,container-pred-sla-risk-001,DRY_RUN_ACCEPTED,30,true,3105,sla_risk,SIMULATED
+replay-pred-telemetry-loss-001,scenario-pred-telemetry-loss,2026-08-10T13:15:00Z,mqtt,true,false,inc-pred-telemetry-loss-001,shp-pred-telemetry-loss-001,container-pred-telemetry-loss-001,DRY_RUN_ACCEPTED,30,true,3106,telemetry_loss,SIMULATED

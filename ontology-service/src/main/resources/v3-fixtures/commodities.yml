@@ -1,0 +1,37 @@
+# Fictional V3 Phase 2B commodity fixtures.
+commodities:
+  - commodityId: cmd-pharma-vaccine
+    name: Temperature-Controlled Vaccine Kits
+    thermalProfileId: profile-pharma-2c-8c
+    allowedTemperatureC:
+      min: 2.0
+      max: 8.0
+    allowedHumidityPercent:
+      min: 30.0
+      max: 60.0
+    sensitivityClass: VERY_HIGH
+    shelfLifeHours: 96
+
+  - commodityId: cmd-fresh-seafood
+    name: Fresh Seafood Pallets
+    thermalProfileId: profile-seafood-0c-4c
+    allowedTemperatureC:
+      min: 0.0
+      max: 4.0
+    allowedHumidityPercent:
+      min: 75.0
+      max: 95.0
+    sensitivityClass: HIGH
+    shelfLifeHours: 48
+
+  - commodityId: cmd-frozen-grocery
+    name: Frozen Grocery Cases
+    thermalProfileId: profile-frozen-minus18c
+    allowedTemperatureC:
+      min: -25.0
+      max: -18.0
+    allowedHumidityPercent:
+      min: 35.0
+      max: 70.0
+    sensitivityClass: MEDIUM
+    shelfLifeHours: 168

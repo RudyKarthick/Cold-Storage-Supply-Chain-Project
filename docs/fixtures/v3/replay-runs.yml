@@ -1,0 +1,21 @@
+# Fictional V3 Phase 2B replay-run linkage fixtures.
+replayRuns:
+  - replayRunId: replay-v3-hurricane-pharma-001
+    scenarioId: scenario-v3-hurricane-pharma-temp-excursion
+    incidentId: inc-hurricane-pharma-001
+    source: planned-v3-fixture
+    eventCount: 24
+    startedAt: "2026-07-15T14:30:00Z"
+    completedAt: "2026-07-15T14:31:30Z"
+    result: DRY_RUN_ACCEPTED
+    notes: Fictional linkage showing how a severe-weather incident could be replayed later.
+
+  - replayRunId: replay-v3-seafood-humidity-001
+    scenarioId: scenario-v3-seafood-humidity-deviation
+    incidentId: inc-seafood-humidity-001
+    source: planned-v3-fixture
+    eventCount: 18
+    startedAt: "2026-07-15T16:20:00Z"
+    completedAt: "2026-07-15T16:21:05Z"
+    result: DRY_RUN_ACCEPTED
+    notes: Fictional linkage for future incident replay validation.

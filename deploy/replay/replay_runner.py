@@ -239,10 +239,13 @@ def publish_scenario(
     mqtt_port: int,
     dry_run: bool,
     no_wait: bool,
+    advisory_comparison: bool = False,
 ) -> None:
     topic = render_topic(scenario)
     previous_offset = 0
     print(replay_run.log_line())
+    if advisory_comparison:
+        print_advisory_comparisons(scenario)
     for event in scenario["events"]:
         offset_ms = event.get("offsetMs", 0)
         if not dry_run and not no_wait and offset_ms > previous_offset:
@@ -261,6 +264,40 @@ def publish_scenario(
             print(f"PUBLISHED topic={topic} sequence_number={payload['sequence_number']}")
 
 
+def advisory_comparisons(scenario: dict[str, Any]) -> list[dict[str, Any]]:
+    comparisons = scenario.get("advisoryComparisons", [])
+    if comparisons is None:
+        return []
+    if not isinstance(comparisons, list):
+        raise ScenarioValidationError("advisoryComparisons must be an array when present")
+    for index, comparison in enumerate(comparisons):
+        if not isinstance(comparison, dict):
+            raise ScenarioValidationError(f"advisoryComparisons[{index}] must be an object")
+        require_keys(
+            comparison,
+            ("historicalDecision", "currentAdvisoryRecommendation", "confidence", "explanation"),
+            f"advisoryComparisons[{index}]",
+        )
+    return comparisons
+
+
+def print_advisory_comparisons(scenario: dict[str, Any]) -> None:
+    comparisons = advisory_comparisons(scenario)
+    if not comparisons:
+        print("ADVISORY_COMPARISON none advisoryOnly=true historyMutated=false")
+        return
+    for comparison in comparisons:
+        print(
+            "ADVISORY_COMPARISON "
+            f"historicalDecision={comparison['historicalDecision']} "
+            f"currentAdvisoryRecommendation={comparison['currentAdvisoryRecommendation']} "
+            f"difference={comparison.get('difference', 'not-specified')} "
+            f"confidence={comparison['confidence']} "
+            f"advisoryOnly=true historyMutated=false "
+            f"explanation={json.dumps(comparison['explanation'], separators=(',', ':'))}"
+        )
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Replay a cold-chain incident scenario through MQTT.")
     parser.add_argument("scenario", type=Path, help="Path to replay scenario JSON")
@@ -270,6 +307,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--mqtt-port", type=int, default=1883)
     parser.add_argument("--replay-run-id", default=None)
     parser.add_argument("--operator", default="local")
+    parser.add_argument(
+        "--advisory-comparison",
+        action="store_true",
+        help="Print historical-decision vs current advisory recommendation metadata in dry-run output",
+    )
     return parser.parse_args(argv)
 
 
@@ -285,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
             mqtt_port=args.mqtt_port,
             dry_run=args.dry_run,
             no_wait=args.no_wait,
+            advisory_comparison=args.advisory_comparison,
         )
         return 0
     except ScenarioValidationError as exc:

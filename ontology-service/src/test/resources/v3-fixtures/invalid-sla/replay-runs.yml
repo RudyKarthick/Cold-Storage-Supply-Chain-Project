@@ -1,0 +1,7 @@
+replayRuns:
+  - replayRunId: replay-invalid-sla
+    scenarioId: scenario-invalid-sla
+    incidentId: inc-invalid-sla
+    source: test
+    eventCount: 1
+    result: DRY_RUN_ACCEPTED

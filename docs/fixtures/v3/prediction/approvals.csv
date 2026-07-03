@@ -1,0 +1,6 @@
+approvalId,decisionId,requestedAt,approvalStatus,operatorId,approvedAt,rejectedAt,approvalReason,executionOutcome,timeToApprovalSeconds,dataOrigin,fixtureBacked,productionData
+approval-pred-warning-001,decision-pred-warning-001,2026-08-10T12:24:20Z,PENDING,operator-pred-002,,,,,,SIMULATED,true,false
+approval-pred-critical-001,decision-pred-critical-001,2026-08-10T12:27:45Z,PENDING,operator-pred-003,,,,,,SIMULATED,true,false
+approval-pred-recovered-001,decision-pred-recovered-001,2026-08-10T12:12:30Z,APPROVED,operator-pred-004,2026-08-10T12:13:30Z,,approved synthetic reefer adjustment,RECOVERY_STARTED,60,SIMULATED,true,false
+approval-pred-sla-risk-001,decision-pred-sla-risk-001,2026-08-10T12:29:45Z,PENDING,operator-pred-002,,,,,,SIMULATED,true,false
+approval-pred-telemetry-loss-001,decision-pred-telemetry-loss-001,2026-08-10T12:18:30Z,PENDING,operator-pred-005,,,,,,SIMULATED,true,false

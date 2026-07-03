@@ -28,4 +28,36 @@ public interface OntologyClient {
     default JsonNode warehouse(String warehouseId) {
         throw new UnsupportedOperationException("warehouse lookup is not implemented");
     }
+
+    default JsonNode v3ShipmentContext(String shipmentId) {
+        throw new UnsupportedOperationException("V3 shipment context lookup is not implemented");
+    }
+
+    default JsonNode v3CustomerImpact(String customerId) {
+        throw new UnsupportedOperationException("V3 customer impact lookup is not implemented");
+    }
+
+    default JsonNode v3IncidentTimeline(String incidentId) {
+        throw new UnsupportedOperationException("V3 incident timeline lookup is not implemented");
+    }
+
+    default JsonNode v3ReplayLinkedIncidentContext(String replayRunId) {
+        throw new UnsupportedOperationException("V3 replay-linked incident context lookup is not implemented");
+    }
+
+    default JsonNode v3DigitalTwinShipment(String shipmentId) {
+        throw new UnsupportedOperationException("V3 digital twin shipment lookup is not implemented");
+    }
+
+    default JsonNode v3DigitalTwinShipmentTimeline(String shipmentId) {
+        throw new UnsupportedOperationException("V3 digital twin shipment timeline lookup is not implemented");
+    }
+
+    default JsonNode v3DigitalTwinLane(String laneId) {
+        throw new UnsupportedOperationException("V3 digital twin lane lookup is not implemented");
+    }
+
+    default JsonNode v3DigitalTwinReplaySnapshot(String replaySnapshotId) {
+        throw new UnsupportedOperationException("V3 digital twin replay snapshot lookup is not implemented");
+    }
 }

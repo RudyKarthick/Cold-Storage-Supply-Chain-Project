@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import contextlib
+import io
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -99,6 +101,32 @@ class ReplayRunnerTest(unittest.TestCase):
         ])
 
         self.assertEqual(0, exit_code)
+
+    def test_advisory_comparison_is_reported_without_mutating_replay_payloads(self) -> None:
+        scenario = replay_runner.load_scenario(SCENARIO_PATH)
+
+        comparisons = replay_runner.advisory_comparisons(scenario)
+
+        self.assertEqual("WARN_OPERATOR", comparisons[0]["historicalDecision"])
+        self.assertEqual("NOTIFY_OPERATOR", comparisons[0]["currentAdvisoryRecommendation"])
+
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exit_code = replay_runner.main([
+                str(SCENARIO_PATH),
+                "--dry-run",
+                "--no-wait",
+                "--replay-run-id",
+                "replay-advisory-test-1",
+                "--advisory-comparison",
+            ])
+
+        self.assertEqual(0, exit_code)
+        rendered = output.getvalue()
+        self.assertIn("ADVISORY_COMPARISON", rendered)
+        self.assertIn("advisoryOnly=true", rendered)
+        self.assertIn("historyMutated=false", rendered)
+        self.assertNotIn("replay_run_id", json.loads(rendered.split("payload=", 1)[1].splitlines()[0]))
 
 
 if __name__ == "__main__":
